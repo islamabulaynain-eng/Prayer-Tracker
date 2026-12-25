@@ -70,7 +70,7 @@
         <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 63%; right: 5%; transform: rotate(-5deg);">
             « أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ الصَّلَاةُ »
         </div>
-        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 78%; left: 6%; transform: rotate(4deg);">
+        <div class="bg-quote text-2xl md:text-4xl font-bold" style="top: 78%; left: 6%; transform: rotate(4deg);">
             ﴿ وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ﴾
         </div>
         <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 90%; right: 12%; transform: rotate(-3deg);">
@@ -110,7 +110,7 @@
                     <div id="userAvatar" class="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center text-2xl shadow-lg">🌟</div>
                     <div>
                         <h2 class="text-xl font-black">أهلاً يا بطل، <span id="welcomeName" class="text-emerald-400"></span></h2>
-                        <p class="text-xs text-slate-400">الحفظ يتم تلقائياً في Google Sheet مع كل ضغطة، ويمكنك سحب أحدث بيانات الجميع في أي وقت.</p>
+                        <p class="text-xs text-slate-400">الحفظ يتم تلقائياً في Google Sheet مع كل اختيار، ويمكنك سحب أحدث بيانات الجميع في أي وقت.</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -122,6 +122,17 @@
                     <button onclick="logout()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 text-sm font-bold transition">خروج</button>
                 </div>
             </header>
+
+            <!-- بانر عريض لسجل أبطال الأشهر الهجرية الأخيرة -->
+            <section class="glass rounded-3xl p-4 md:p-5 border border-indigo-400/30 bg-gradient-to-l from-indigo-950/60 via-slate-900/80 to-emerald-950/40">
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                    <h3 class="text-base md:text-lg font-black text-indigo-300 flex items-center gap-2">👑 سجل أبطال الأشهر الهجرية الأخيرة</h3>
+                    <span class="text-[11px] text-slate-400">يتجدد تلقائياً حسب الشهور المسجلة في الشيت</span>
+                </div>
+                <div id="monthlyChampionsStrip" class="flex gap-3 overflow-x-auto pb-1">
+                    <!-- يتولد أوتوماتيك بالجافاسكريبت -->
+                </div>
+            </section>
 
             <!-- البانرات العلوية: السباق اليومي والشهري (هجري) -->
             <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -175,7 +186,7 @@
 
                 <div class="glass rounded-3xl p-6">
                     <h3 class="text-lg font-black mb-1">📊 تحليل الالتزام العام لكل طفل</h3>
-                    <p class="text-xs text-slate-400 mb-4">نسبة الصلاة في ميعادها من إجمالي الأيام المسجلة</p>
+                    <p class="text-xs text-slate-400 mb-4">نسبة الصلاة في ميعادها من إجمالي الصلوات المسجلة</p>
                     <div class="h-72 relative"><canvas id="scoreChart"></canvas></div>
                 </div>
             </section>
@@ -227,7 +238,8 @@
 
         let currentUser = null;
         let allLogs = [];
-        let currentDayState = { Fajr: "ontime", Dhuhr: "ontime", Asr: "ontime", Maghrib: "ontime", Isha: "ontime" };
+        // القيمة الافتراضية لكل صلاة null (غير مختارة بعد)
+        let currentDayState = { Fajr: null, Dhuhr: null, Asr: null, Maghrib: null, Isha: null };
         let charts = {};
         let autoSaveTimer = null;
         let pendingSaveQueue = [];
@@ -296,10 +308,10 @@
         }
 
         function onDateChange() {
+            // لا نحفظ تلقائياً بمجرد تغيير التاريخ حتى لا تُحفظ صفوف فارغة (null)
             loadDayForCurrentUser();
             renderRaceBanners();
-            // حفظ تلقائي للسجل عند تغيير اليوم إذا كان هناك تعديل معلق
-            queueAutoSave();
+            renderMonthlyChampionsStrip();
         }
 
         // ==========================================
@@ -311,7 +323,6 @@
             icon.classList.add('animate-spin');
             btn.disabled = true;
 
-            // لو في تعديلات لسه في الطابور ابعتها الأول ثم اجلب أحدث بيانات الجميع
             await flushSaveQueue();
             await fetchDataFromSheet({ silent: false });
 
@@ -335,7 +346,7 @@
                 const res = await fetch(bustUrl, { cache: 'no-store' });
                 const json = await res.json();
                 if (json.status === 'success' && Array.isArray(json.data)) {
-                    // دمج بيانات الشيت مع أي تعديل محلي لم يُرسل بعد لليوزر الحالي
+                    // دمج بيانات الشيت مع أي تعديل محلي معلق لم يُرسل بعد
                     const pendingMap = new Map(pendingSaveQueue.map(item => [`${item.date}__${item.user.toLowerCase()}`, item]));
                     const merged = json.data.map(row => {
                         const key = `${row.Date}__${(row.User || '').toLowerCase()}`;
@@ -344,6 +355,13 @@
                             return { Date: p.date, User: p.user, Fajr: p.fajr, Dhuhr: p.dhuhr, Asr: p.asr, Maghrib: p.maghrib, Isha: p.isha };
                         }
                         return row;
+                    });
+                    // إضافة أي تعديل معلق ليوم جديد غير موجود بعد في الشيت
+                    pendingMap.forEach((p, key) => {
+                        const existsInMerged = merged.some(r => `${r.Date}__${(r.User || '').toLowerCase()}` === key);
+                        if (!existsInMerged) {
+                            merged.push({ Date: p.date, User: p.user, Fajr: p.fajr, Dhuhr: p.dhuhr, Asr: p.asr, Maghrib: p.maghrib, Isha: p.isha });
+                        }
                     });
                     allLogs = merged;
                     statusEl.textContent = "متزامن مع الشيت ✅";
@@ -361,6 +379,7 @@
         function refreshAllViews() {
             if (!currentUser) return;
             loadDayForCurrentUser();
+            renderMonthlyChampionsStrip();
             renderRaceBanners();
             renderCharts();
         }
@@ -371,24 +390,23 @@
             const payload = {
                 date,
                 user: currentUser,
-                fajr: currentDayState.Fajr,
-                dhuhr: currentDayState.Dhuhr,
-                asr: currentDayState.Asr,
-                maghrib: currentDayState.Maghrib,
-                isha: currentDayState.Isha
+                fajr: currentDayState.Fajr ?? null,
+                dhuhr: currentDayState.Dhuhr ?? null,
+                asr: currentDayState.Asr ?? null,
+                maghrib: currentDayState.Maghrib ?? null,
+                isha: currentDayState.Isha ?? null
             };
 
-            // تحديث فوري في الذاكرة والبانرات والجرافات
             const idx = allLogs.findIndex(r => r.Date === date && (r.User || "").toLowerCase() === currentUser.toLowerCase());
             const localObj = {
                 Date: date, User: currentUser,
                 Fajr: payload.fajr, Dhuhr: payload.dhuhr, Asr: payload.asr, Maghrib: payload.maghrib, Isha: payload.isha
             };
             if (idx > -1) allLogs[idx] = localObj; else allLogs.push(localObj);
+            renderMonthlyChampionsStrip();
             renderRaceBanners();
             renderCharts();
 
-            // إضافة/تحديث في طابور الإرسال التلقائي
             const qIdx = pendingSaveQueue.findIndex(item => item.date === date && item.user.toLowerCase() === currentUser.toLowerCase());
             if (qIdx > -1) pendingSaveQueue[qIdx] = payload; else pendingSaveQueue.push(payload);
 
@@ -440,29 +458,92 @@
             isFlushingQueue = false;
         }
 
-        // محاولة إرسال أي تعديل معلق عند إغلاق أو تبديل التبويب
         window.addEventListener('beforeunload', () => {
             if (!currentUser || GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") return;
-            const date = document.getElementById('datePicker').value;
-            const payload = JSON.stringify({
-                date, user: currentUser,
-                fajr: currentDayState.Fajr, dhuhr: currentDayState.Dhuhr,
-                asr: currentDayState.Asr, maghrib: currentDayState.Maghrib, isha: currentDayState.Isha
-            });
+            if (pendingSaveQueue.length === 0) return;
             if (navigator.sendBeacon) {
-                const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
-                navigator.sendBeacon(GOOGLE_SCRIPT_URL, blob);
+                pendingSaveQueue.forEach(item => {
+                    const blob = new Blob([JSON.stringify(item)], { type: 'text/plain;charset=utf-8' });
+                    navigator.sendBeacon(GOOGLE_SCRIPT_URL, blob);
+                });
             }
         });
 
         // ==========================================
-        // 4. بانرات السباق اليومي والشهري (الهجري)
+        // 4. بانر سجل أبطال الأشهر الهجرية الأخيرة
         // ==========================================
         function calcScoreForRecord(record) {
             if (!record) return 0;
             return PRAYERS.reduce((sum, p) => sum + (STATUS_POINTS[record[p.key]] || 0), 0);
         }
 
+        function renderMonthlyChampionsStrip() {
+            const container = document.getElementById('monthlyChampionsStrip');
+            if (!allLogs.length) {
+                container.innerHTML = `<div class="text-xs text-slate-400 py-2">لا توجد سجلات شهرية بعد — بمجرد تسجيل الصلوات سيظهر بطل كل شهر هجري هنا تلقائياً.</div>`;
+                return;
+            }
+
+            const monthsMap = {};
+            allLogs.forEach(r => {
+                if (!r.Date) return;
+                const hKey = getHijriMonthKey(r.Date);
+                if (!hKey) return;
+                if (!monthsMap[hKey]) {
+                    monthsMap[hKey] = {
+                        key: hKey,
+                        label: getHijriMonthLabel(r.Date),
+                        latestDate: r.Date,
+                        scores: {}
+                    };
+                }
+                if (r.Date > monthsMap[hKey].latestDate) monthsMap[hKey].latestDate = r.Date;
+
+                const matchedUser = findUserKey(r.User || "");
+                if (!matchedUser) return;
+                monthsMap[hKey].scores[matchedUser] = (monthsMap[hKey].scores[matchedUser] || 0) + calcScoreForRecord(r);
+            });
+
+            const sortedMonths = Object.values(monthsMap).sort((a, b) => b.latestDate.localeCompare(a.latestDate));
+            if (!sortedMonths.length) {
+                container.innerHTML = `<div class="text-xs text-slate-400 py-2">لا توجد بيانات مطابقة لعرض أبطال الأشهر.</div>`;
+                return;
+            }
+
+            container.innerHTML = sortedMonths.slice(0, 6).map(m => {
+                const entries = Object.keys(USERS)
+                    .map(uKey => ({ key: uKey, user: USERS[uKey], score: m.scores[uKey] || 0 }))
+                    .sort((a, b) => b.score - a.score);
+                const top = entries[0];
+                const isTie = entries.length > 1 && entries[1].score === top.score && top.score > 0;
+
+                if (top.score === 0) {
+                    return `
+                        <div class="min-w-[175px] flex-1 bg-slate-900/70 border border-slate-700/60 rounded-2xl p-3 text-center">
+                            <div class="text-[11px] font-bold text-slate-400 mb-1">${m.label}</div>
+                            <div class="text-xs text-slate-500">لا توجد نقاط بعد</div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="min-w-[185px] flex-1 bg-slate-900/75 border border-slate-700/70 rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="text-right">
+                            <div class="text-[11px] font-bold text-indigo-300 mb-0.5">${m.label}</div>
+                            <div class="text-sm font-black text-white flex items-center gap-1">
+                                <span>${isTie ? '🤝 تعادل' : `${top.user.avatar} ${top.user.name}`}</span>
+                            </div>
+                            <div class="text-[11px] font-bold" style="color: ${isTie ? '#cbd5e1' : top.user.color};">${top.score} نقطة</div>
+                        </div>
+                        <div class="text-2xl">${isTie ? '🏅' : '👑'}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. بانرات السباق اليومي والشهري (الهجري)
+        // ==========================================
         function renderRaceBanners() {
             const selectedDate = document.getElementById('datePicker').value;
             document.getElementById('dailyRaceDateLabel').textContent = selectedDate;
@@ -526,22 +607,26 @@
         }
 
         // ==========================================
-        // 5. واجهة تسجيل الصلوات
+        // 6. واجهة تسجيل الصلوات (default = null)
         // ==========================================
+        function normalizePrayerValue(val) {
+            return (val === "ontime" || val === "late" || val === "missed") ? val : null;
+        }
+
         function loadDayForCurrentUser() {
             const date = document.getElementById('datePicker').value;
             document.getElementById('selectedDateLabel').textContent = date;
             const existing = allLogs.find(r => r.Date === date && (r.User || "").toLowerCase() === currentUser.toLowerCase());
             if (existing) {
                 currentDayState = {
-                    Fajr: existing.Fajr || "missed",
-                    Dhuhr: existing.Dhuhr || "missed",
-                    Asr: existing.Asr || "missed",
-                    Maghrib: existing.Maghrib || "missed",
-                    Isha: existing.Isha || "missed"
+                    Fajr:    normalizePrayerValue(existing.Fajr),
+                    Dhuhr:   normalizePrayerValue(existing.Dhuhr),
+                    Asr:     normalizePrayerValue(existing.Asr),
+                    Maghrib: normalizePrayerValue(existing.Maghrib),
+                    Isha:    normalizePrayerValue(existing.Isha)
                 };
             } else {
-                currentDayState = { Fajr: "ontime", Dhuhr: "ontime", Asr: "ontime", Maghrib: "ontime", Isha: "ontime" };
+                currentDayState = { Fajr: null, Dhuhr: null, Asr: null, Maghrib: null, Isha: null };
             }
             renderPrayersUI();
         }
@@ -574,7 +659,7 @@
         }
 
         // ==========================================
-        // 6. رسم الجرافات التفاعلية (Chart.js)
+        // 7. رسم الجرافات التفاعلية (Chart.js)
         // ==========================================
         function renderCharts() {
             const userKeys = Object.keys(USERS);
