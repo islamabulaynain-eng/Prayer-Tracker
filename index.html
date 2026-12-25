@@ -30,7 +30,6 @@
         .btn-status:active {
             transform: scale(0.95);
         }
-        /* خلفية الشعارات الدينية */
         .bg-quotes-layer {
             position: fixed;
             inset: 0;
@@ -111,11 +110,15 @@
                     <div id="userAvatar" class="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center text-2xl shadow-lg">🌟</div>
                     <div>
                         <h2 class="text-xl font-black">أهلاً يا بطل، <span id="welcomeName" class="text-emerald-400"></span></h2>
-                        <p class="text-xs text-slate-400">تقدر تعدل سجل صلاتك أنت بس، وتتابع أداء الكل!</p>
+                        <p class="text-xs text-slate-400">الحفظ يتم تلقائياً في Google Sheet مع كل ضغطة، ويمكنك سحب أحدث بيانات الجميع في أي وقت.</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
                     <input type="date" id="datePicker" onchange="onDateChange()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-emerald-500">
+                    <button id="syncBtn" onclick="manualSyncFromSheet()" title="مزامنة وجلب بيانات باقي المستخدمين من Google Sheet" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-black flex items-center gap-1.5 transition">
+                        <span id="syncIcon">🔄</span>
+                        <span>مزامنة</span>
+                    </button>
                     <button onclick="logout()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 text-sm font-bold transition">خروج</button>
                 </div>
             </header>
@@ -151,28 +154,25 @@
             <section class="glass rounded-3xl p-6">
                 <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
                     <h3 class="text-xl font-black flex items-center gap-2">📝 سجل صلواتك ليوم <span id="selectedDateLabel" class="text-emerald-400"></span></h3>
-                    <span id="saveStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400">جاهز</span>
+                    <div class="flex items-center gap-2">
+                        <span id="lastSyncTime" class="text-[11px] text-slate-400 hidden"></span>
+                        <span id="saveStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400">حفظ تلقائي مفعّل</span>
+                    </div>
                 </div>
                 
                 <div id="prayersContainer" class="grid grid-cols-1 md:grid-cols-5 gap-4">
                     <!-- تتولد أوتوماتيك بالجافاسكريبت -->
                 </div>
-
-                <button onclick="savePrayers()" id="saveBtn" class="mt-6 w-full md:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 hover:opacity-90 transition">
-                    💾 حفظ ومزامنة مع جوجل شيت
-                </button>
             </section>
 
             <!-- الجرافات والمقارنات للكل -->
             <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- مقارنة الأداء الكلي -->
                 <div class="glass rounded-3xl p-6">
                     <h3 class="text-lg font-black mb-1">🏆 مقارنة الأبطال (الكل)</h3>
                     <p class="text-xs text-slate-400 mb-4">إجمالي الصلوات: في ميعادها / متأخرة / لم تُصلّ</p>
                     <div class="h-72 relative"><canvas id="overallChart"></canvas></div>
                 </div>
 
-                <!-- نسبة الالتزام العامة -->
                 <div class="glass rounded-3xl p-6">
                     <h3 class="text-lg font-black mb-1">📊 تحليل الالتزام العام لكل طفل</h3>
                     <p class="text-xs text-slate-400 mb-4">نسبة الصلاة في ميعادها من إجمالي الأيام المسجلة</p>
@@ -229,12 +229,13 @@
         let allLogs = [];
         let currentDayState = { Fajr: "ontime", Dhuhr: "ontime", Asr: "ontime", Maghrib: "ontime", Isha: "ontime" };
         let charts = {};
+        let autoSaveTimer = null;
+        let pendingSaveQueue = [];
+        let isFlushingQueue = false;
 
-        // ضبط تاريخ اليوم أوتوماتيك
         const todayStr = new Date().toISOString().split('T')[0];
         document.getElementById('datePicker').value = todayStr;
 
-        // ملء فلتر التحليلات
         const filterSelect = document.getElementById('analyticsUserFilter');
         Object.keys(USERS).forEach(k => {
             const opt = document.createElement('option');
@@ -242,7 +243,6 @@
             filterSelect.appendChild(opt);
         });
 
-        // دوال مساعدة للتقويم الهجري (الأشهر العربية)
         function getHijriMonthKey(dateStr) {
             if (!dateStr) return "";
             const d = new Date(dateStr + "T12:00:00");
@@ -255,10 +255,16 @@
             return new Intl.DateTimeFormat('ar-EG-u-ca-islamic', { month: 'long', year: 'numeric' }).format(d);
         }
 
-        // مطابقة اسم المستخدم بدون حساسية لحالة الحروف (Zain == zain)
         function findUserKey(inputName) {
             const lower = inputName.trim().toLowerCase();
             return Object.keys(USERS).find(k => k.toLowerCase() === lower) || null;
+        }
+
+        function updateLastSyncBadge() {
+            const el = document.getElementById('lastSyncTime');
+            const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            el.textContent = `آخر مزامنة: ${now}`;
+            el.classList.remove('hidden');
         }
 
         // ==========================================
@@ -276,7 +282,7 @@
                 document.getElementById('welcomeName').textContent = USERS[matchedKey].name;
                 document.getElementById('userAvatar').textContent = USERS[matchedKey].avatar;
                 document.getElementById('loginError').classList.add('hidden');
-                fetchDataFromSheet();
+                fetchDataFromSheet({ silent: false });
             } else {
                 document.getElementById('loginError').classList.remove('hidden');
             }
@@ -292,45 +298,79 @@
         function onDateChange() {
             loadDayForCurrentUser();
             renderRaceBanners();
+            // حفظ تلقائي للسجل عند تغيير اليوم إذا كان هناك تعديل معلق
+            queueAutoSave();
         }
 
         // ==========================================
-        // 3. المزامنة مع Google Sheet
+        // 3. المزامنة التلقائية واليدوية مع Google Sheet
         // ==========================================
-        async function fetchDataFromSheet() {
+        async function manualSyncFromSheet() {
+            const icon = document.getElementById('syncIcon');
+            const btn = document.getElementById('syncBtn');
+            icon.classList.add('animate-spin');
+            btn.disabled = true;
+
+            // لو في تعديلات لسه في الطابور ابعتها الأول ثم اجلب أحدث بيانات الجميع
+            await flushSaveQueue();
+            await fetchDataFromSheet({ silent: false });
+
+            icon.classList.remove('animate-spin');
+            btn.disabled = false;
+        }
+
+        async function fetchDataFromSheet({ silent = false } = {}) {
             const statusEl = document.getElementById('saveStatus');
-            statusEl.textContent = "جاري تحميل البيانات...";
-            
+            if (!silent) statusEl.textContent = "جاري المزامنة...";
+
             if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") {
                 allLogs = JSON.parse(localStorage.getItem('prayerLogs_demo') || '[]');
-                statusEl.textContent = "وضع تجريبي (حط رابط الشيت)";
-                loadDayForCurrentUser();
-                renderRaceBanners();
-                renderCharts();
+                statusEl.textContent = "وضع تجريبي (محلي)";
+                refreshAllViews();
                 return;
             }
 
             try {
-                const res = await fetch(GOOGLE_SCRIPT_URL);
+                const bustUrl = `${GOOGLE_SCRIPT_URL}${GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
+                const res = await fetch(bustUrl, { cache: 'no-store' });
                 const json = await res.json();
-                if (json.status === 'success') {
-                    allLogs = json.data;
-                    statusEl.textContent = "متصل بجوجل شيت ✅";
+                if (json.status === 'success' && Array.isArray(json.data)) {
+                    // دمج بيانات الشيت مع أي تعديل محلي لم يُرسل بعد لليوزر الحالي
+                    const pendingMap = new Map(pendingSaveQueue.map(item => [`${item.date}__${item.user.toLowerCase()}`, item]));
+                    const merged = json.data.map(row => {
+                        const key = `${row.Date}__${(row.User || '').toLowerCase()}`;
+                        if (pendingMap.has(key)) {
+                            const p = pendingMap.get(key);
+                            return { Date: p.date, User: p.user, Fajr: p.fajr, Dhuhr: p.dhuhr, Asr: p.asr, Maghrib: p.maghrib, Isha: p.isha };
+                        }
+                        return row;
+                    });
+                    allLogs = merged;
+                    statusEl.textContent = "متزامن مع الشيت ✅";
+                    statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300";
+                    updateLastSyncBadge();
                 }
             } catch (err) {
                 statusEl.textContent = "تعذر الاتصال بالشيت";
+                statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300";
                 console.error(err);
             }
+            refreshAllViews();
+        }
+
+        function refreshAllViews() {
+            if (!currentUser) return;
             loadDayForCurrentUser();
             renderRaceBanners();
             renderCharts();
         }
 
-        async function savePrayers() {
+        function queueAutoSave() {
+            if (!currentUser) return;
             const date = document.getElementById('datePicker').value;
-            const statusEl = document.getElementById('saveStatus');
             const payload = {
-                date, user: currentUser,
+                date,
+                user: currentUser,
                 fajr: currentDayState.Fajr,
                 dhuhr: currentDayState.Dhuhr,
                 asr: currentDayState.Asr,
@@ -338,32 +378,82 @@
                 isha: currentDayState.Isha
             };
 
-            // تحديث محلي سريع للرسم البياني والبانرات
+            // تحديث فوري في الذاكرة والبانرات والجرافات
             const idx = allLogs.findIndex(r => r.Date === date && (r.User || "").toLowerCase() === currentUser.toLowerCase());
-            const localObj = { Date: date, User: currentUser, Fajr: payload.fajr, Dhuhr: payload.dhuhr, Asr: payload.asr, Maghrib: payload.maghrib, Isha: payload.isha };
+            const localObj = {
+                Date: date, User: currentUser,
+                Fajr: payload.fajr, Dhuhr: payload.dhuhr, Asr: payload.asr, Maghrib: payload.maghrib, Isha: payload.isha
+            };
             if (idx > -1) allLogs[idx] = localObj; else allLogs.push(localObj);
             renderRaceBanners();
             renderCharts();
 
+            // إضافة/تحديث في طابور الإرسال التلقائي
+            const qIdx = pendingSaveQueue.findIndex(item => item.date === date && item.user.toLowerCase() === currentUser.toLowerCase());
+            if (qIdx > -1) pendingSaveQueue[qIdx] = payload; else pendingSaveQueue.push(payload);
+
+            const statusEl = document.getElementById('saveStatus');
+            statusEl.textContent = "جاري الحفظ تلقائياً...";
+            statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300";
+
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                flushSaveQueue();
+            }, 350);
+        }
+
+        async function flushSaveQueue() {
+            if (isFlushingQueue || pendingSaveQueue.length === 0) return;
+            isFlushingQueue = true;
+
+            const statusEl = document.getElementById('saveStatus');
+
             if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") {
                 localStorage.setItem('prayerLogs_demo', JSON.stringify(allLogs));
-                statusEl.textContent = "تم الحفظ محلياً (تجريبي) ✅";
+                pendingSaveQueue = [];
+                statusEl.textContent = "محفوظ محلياً ✅";
+                isFlushingQueue = false;
                 return;
             }
 
-            statusEl.textContent = "جاري الحفظ...";
-            try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                statusEl.textContent = "تمت المزامنة بنجاح! 🎉";
-            } catch (err) {
-                statusEl.textContent = "حصل مشكلة في الحفظ";
+            while (pendingSaveQueue.length > 0) {
+                const payload = pendingSaveQueue[0];
+                try {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        keepalive: true,
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    pendingSaveQueue.shift();
+                    statusEl.textContent = "تم الحفظ تلقائياً ✅";
+                    statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300";
+                    updateLastSyncBadge();
+                } catch (err) {
+                    statusEl.textContent = "إعادة محاولة الحفظ...";
+                    statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300";
+                    break;
+                }
             }
+
+            isFlushingQueue = false;
         }
+
+        // محاولة إرسال أي تعديل معلق عند إغلاق أو تبديل التبويب
+        window.addEventListener('beforeunload', () => {
+            if (!currentUser || GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") return;
+            const date = document.getElementById('datePicker').value;
+            const payload = JSON.stringify({
+                date, user: currentUser,
+                fajr: currentDayState.Fajr, dhuhr: currentDayState.Dhuhr,
+                asr: currentDayState.Asr, maghrib: currentDayState.Maghrib, isha: currentDayState.Isha
+            });
+            if (navigator.sendBeacon) {
+                const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+                navigator.sendBeacon(GOOGLE_SCRIPT_URL, blob);
+            }
+        });
 
         // ==========================================
         // 4. بانرات السباق اليومي والشهري (الهجري)
@@ -380,7 +470,6 @@
 
             const userKeys = Object.keys(USERS);
 
-            // 1. السباق اليومي (بحد أقصى 50 نقطة لليوم)
             const dailyScores = userKeys.map(k => {
                 const rec = allLogs.find(r => r.Date === selectedDate && (r.User || "").toLowerCase() === k.toLowerCase());
                 return { key: k, user: USERS[k], score: calcScoreForRecord(rec) };
@@ -405,7 +494,6 @@
                 `;
             }).join('');
 
-            // 2. السباق الشهري (بناءً على الشهر الهجري للتاريخ المختار)
             const targetHijriKey = getHijriMonthKey(selectedDate);
             const monthlyScores = userKeys.map(k => {
                 const userMonthLogs = allLogs.filter(r =>
@@ -461,6 +549,7 @@
         function setPrayerStatus(prayerKey, statusKey) {
             currentDayState[prayerKey] = statusKey;
             renderPrayersUI();
+            queueAutoSave();
         }
 
         function renderPrayersUI() {
