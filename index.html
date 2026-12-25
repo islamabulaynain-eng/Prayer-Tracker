@@ -6,113 +6,207 @@
     <title>رفيق الصلاة - تحدي الأبطال</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; min-height: 100vh; }
-        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .btn-status { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-        .btn-status:active { transform: scale(0.95); }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0b1120 0%, #162238 50%, #0f172a 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .font-quran {
+            font-family: 'Amiri', serif;
+        }
+        .glass {
+            background: rgba(30, 41, 59, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-status {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-status:active {
+            transform: scale(0.95);
+        }
+        /* خلفية الشعارات الدينية */
+        .bg-quotes-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+        .bg-quote {
+            position: absolute;
+            font-family: 'Amiri', serif;
+            color: rgba(16, 185, 129, 0.08);
+            white-space: nowrap;
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.05);
+        }
+        .content-layer {
+            position: relative;
+            z-index: 1;
+        }
     </style>
 </head>
 <body class="p-4 md:p-8">
 
-    <!-- شاشة تسجيل الدخول -->
-    <div id="loginScreen" class="max-w-md mx-auto mt-16 glass rounded-3xl p-8 shadow-2xl text-center">
-        <div class="w-20 h-20 mx-auto bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center text-4xl mb-4 border border-emerald-500/30">🕌</div>
-        <h1 class="text-3xl font-black mb-2 bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">تحدي الأبطال للصلاة</h1>
-        <p class="text-slate-400 text-sm mb-8">سجّل دخولك عشان تتابع صلاتك وتشوف ترتيبك مع إخواتك!</p>
-        
-        <div class="space-y-4 text-right">
-            <div>
-                <label class="block text-sm font-bold text-slate-300 mb-1">اسم البطل (Username)</label>
-                <input id="usernameInput" type="text" placeholder="مثال: adam" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
-            </div>
-            <div>
-                <label class="block text-sm font-bold text-slate-300 mb-1">كلمة السر (Password)</label>
-                <input id="passwordInput" type="password" placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
-            </div>
-            <p id="loginError" class="text-rose-400 text-sm font-bold hidden">اسم المستخدم أو كلمة السر غلط!</p>
-            <button onclick="login()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/25 transition">دخول 🚀</button>
+    <!-- خلفية الآيات والأحاديث عن الصلاة -->
+    <div class="bg-quotes-layer" aria-hidden="true">
+        <div class="bg-quote text-2xl md:text-4xl font-bold" style="top: 4%; right: 3%; transform: rotate(-6deg);">
+            ﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾
+        </div>
+        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 18%; left: 4%; transform: rotate(5deg);">
+            ﴿ وَأَقِمِ الصَّلَاةَ لِذِكْرِي ﴾
+        </div>
+        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 34%; right: 8%; transform: rotate(-4deg);">
+            « الصَّلَاةُ عِمَادُ الدِّينِ »
+        </div>
+        <div class="bg-quote text-2xl md:text-4xl font-bold" style="top: 48%; left: 2%; transform: rotate(7deg);">
+            ﴿ حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ ﴾
+        </div>
+        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 63%; right: 5%; transform: rotate(-5deg);">
+            « أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ الصَّلَاةُ »
+        </div>
+        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 78%; left: 6%; transform: rotate(4deg);">
+            ﴿ وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ﴾
+        </div>
+        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 90%; right: 12%; transform: rotate(-3deg);">
+            ﴿ وَأْمُرْ أَهْلَكَ بِالصَّلَاةِ وَاصْطَبِرْ عَلَيْهَا ﴾
         </div>
     </div>
 
-    <!-- الشاشة الرئيسية -->
-    <div id="appScreen" class="max-w-6xl mx-auto hidden space-y-6">
-        
-        <!-- الهيدر -->
-        <header class="glass rounded-2xl p-4 md:p-6 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-4">
-                <div id="userAvatar" class="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center text-2xl shadow-lg">🌟</div>
-                <div>
-                    <h2 class="text-xl font-black">أهلاً يا بطل، <span id="welcomeName" class="text-emerald-400"></span></h2>
-                    <p class="text-xs text-slate-400">تقدر تعدل سجل صلاتك أنت بس، وتتابع أداء الكل!</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <input type="date" id="datePicker" onchange="loadDayForCurrentUser()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-emerald-500">
-                <button onclick="logout()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 text-sm font-bold transition">خروج</button>
-            </div>
-        </header>
+    <div class="content-layer">
 
-        <!-- قسم تسجيل الصلوات لليوزر الحالي -->
-        <section class="glass rounded-3xl p-6">
-            <div class="flex items-center justify-between mb-6">
-                <h3 class="text-xl font-black flex items-center gap-2">📝 سجل صلواتك ليوم <span id="selectedDateLabel" class="text-emerald-400"></span></h3>
-                <span id="saveStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400">جاهز</span>
-            </div>
+        <!-- شاشة تسجيل الدخول -->
+        <div id="loginScreen" class="max-w-md mx-auto mt-16 glass rounded-3xl p-8 shadow-2xl text-center">
+            <div class="w-20 h-20 mx-auto bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center text-4xl mb-4 border border-emerald-500/30">🕌</div>
+            <h1 class="text-3xl font-black mb-1 bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">تحدي الأبطال للصلاة</h1>
+            <p class="font-quran text-emerald-300/80 text-lg mb-2">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
+            <p class="text-slate-400 text-sm mb-8">سجّل دخولك عشان تتابع صلاتك وتشوف ترتيبك مع إخواتك!</p>
             
-            <div id="prayersContainer" class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                <!-- تتولد أوتوماتيك بالجافاسكريبت -->
-            </div>
-
-            <button onclick="savePrayers()" id="saveBtn" class="mt-6 w-full md:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 hover:opacity-90 transition">
-                💾 حفظ ومزامنة مع جوجل شيت
-            </button>
-        </section>
-
-        <!-- الجرافات والمقارنات للكل -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- مقارنة الأداء الكلي -->
-            <div class="glass rounded-3xl p-6">
-                <h3 class="text-lg font-black mb-1">🏆 مقارنة الأبطال (الكل)</h3>
-                <p class="text-xs text-slate-400 mb-4">إجمالي الصلوات: في ميعادها / متأخرة / لم تُصلّ</p>
-                <div class="h-72 relative"><canvas id="overallChart"></canvas></div>
-            </div>
-
-            <!-- نسبة الالتزام العامة -->
-            <div class="glass rounded-3xl p-6">
-                <h3 class="text-lg font-black mb-1">📊 تحليل الالتزام العام لكل طفل</h3>
-                <p class="text-xs text-slate-400 mb-4">نسبة الصلاة في ميعادها من إجمالي الأيام المسجلة</p>
-                <div class="h-72 relative"><canvas id="scoreChart"></canvas></div>
-            </div>
-        </section>
-
-        <!-- تحليل كل صلاة على حدة -->
-        <section class="glass rounded-3xl p-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div class="space-y-4 text-right">
                 <div>
-                    <h3 class="text-lg font-black">🎯 أكتر الصلوات التزاماً وتقصيراً</h3>
-                    <p class="text-xs text-slate-400">مقارنة نسبة "في ميعادها" لكل صلاة على حدة</p>
+                    <label class="block text-sm font-bold text-slate-300 mb-1">اسم البطل (Username)</label>
+                    <input id="usernameInput" type="text" placeholder="مثال: Zain أو Salma أو Layla" onkeydown="if(event.key==='Enter') login()" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
                 </div>
-                <select id="analyticsUserFilter" onchange="renderCharts()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none">
-                    <option value="ALL">كل الأولاد مع بعض</option>
-                </select>
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1">كلمة السر (Password)</label>
+                    <input id="passwordInput" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter') login()" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+                <p id="loginError" class="text-rose-400 text-sm font-bold hidden">اسم المستخدم أو كلمة السر غلط!</p>
+                <button onclick="login()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/25 transition">دخول 🚀</button>
             </div>
-            <div class="h-72 relative"><canvas id="prayerBreakdownChart"></canvas></div>
-        </section>
+        </div>
 
+        <!-- الشاشة الرئيسية -->
+        <div id="appScreen" class="max-w-6xl mx-auto hidden space-y-6">
+            
+            <!-- الهيدر -->
+            <header class="glass rounded-2xl p-4 md:p-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="userAvatar" class="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center text-2xl shadow-lg">🌟</div>
+                    <div>
+                        <h2 class="text-xl font-black">أهلاً يا بطل، <span id="welcomeName" class="text-emerald-400"></span></h2>
+                        <p class="text-xs text-slate-400">تقدر تعدل سجل صلاتك أنت بس، وتتابع أداء الكل!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <input type="date" id="datePicker" onchange="onDateChange()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:border-emerald-500">
+                    <button onclick="logout()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 text-sm font-bold transition">خروج</button>
+                </div>
+            </header>
+
+            <!-- البانرات العلوية: السباق اليومي والشهري (هجري) -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- بانر سباق الـ Score اليومي -->
+                <div class="glass rounded-3xl p-5 md:p-6 border border-emerald-500/30 bg-gradient-to-br from-emerald-950/60 to-slate-900/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-black text-emerald-400 flex items-center gap-2">⚡ سباق النقاط اليومي</h3>
+                            <p class="text-xs text-slate-400">ليوم <span id="dailyRaceDateLabel" class="font-bold text-slate-200"></span> (في ميعادها: 10 | متأخرة: 5 | مصلاهاش: 0)</p>
+                        </div>
+                        <span class="text-2xl">🏁</span>
+                    </div>
+                    <div id="dailyRaceList" class="space-y-3"></div>
+                </div>
+
+                <!-- بانر سباق الـ Score الشهري (الأشهر العربية/الهجرية) -->
+                <div class="glass rounded-3xl p-5 md:p-6 border border-amber-500/30 bg-gradient-to-br from-amber-950/50 to-slate-900/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="text-lg font-black text-amber-400 flex items-center gap-2">🌙 سباق الشهر الهجري</h3>
+                            <p class="text-xs text-slate-400">شهر <span id="hijriMonthLabel" class="font-bold text-amber-200"></span></p>
+                        </div>
+                        <span class="text-2xl">🏆</span>
+                    </div>
+                    <div id="monthlyRaceList" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- قسم تسجيل الصلوات لليوزر الحالي -->
+            <section class="glass rounded-3xl p-6">
+                <div class="flex items-center justify-between mb-6 flex-wrap gap-2">
+                    <h3 class="text-xl font-black flex items-center gap-2">📝 سجل صلواتك ليوم <span id="selectedDateLabel" class="text-emerald-400"></span></h3>
+                    <span id="saveStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400">جاهز</span>
+                </div>
+                
+                <div id="prayersContainer" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <!-- تتولد أوتوماتيك بالجافاسكريبت -->
+                </div>
+
+                <button onclick="savePrayers()" id="saveBtn" class="mt-6 w-full md:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 hover:opacity-90 transition">
+                    💾 حفظ ومزامنة مع جوجل شيت
+                </button>
+            </section>
+
+            <!-- الجرافات والمقارنات للكل -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- مقارنة الأداء الكلي -->
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-lg font-black mb-1">🏆 مقارنة الأبطال (الكل)</h3>
+                    <p class="text-xs text-slate-400 mb-4">إجمالي الصلوات: في ميعادها / متأخرة / لم تُصلّ</p>
+                    <div class="h-72 relative"><canvas id="overallChart"></canvas></div>
+                </div>
+
+                <!-- نسبة الالتزام العامة -->
+                <div class="glass rounded-3xl p-6">
+                    <h3 class="text-lg font-black mb-1">📊 تحليل الالتزام العام لكل طفل</h3>
+                    <p class="text-xs text-slate-400 mb-4">نسبة الصلاة في ميعادها من إجمالي الأيام المسجلة</p>
+                    <div class="h-72 relative"><canvas id="scoreChart"></canvas></div>
+                </div>
+            </section>
+
+            <!-- تحليل كل صلاة على حدة -->
+            <section class="glass rounded-3xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h3 class="text-lg font-black">🎯 أكتر الصلوات التزاماً وتقصيراً</h3>
+                        <p class="text-xs text-slate-400">مقارنة نسبة "في ميعادها" لكل صلاة على حدة</p>
+                    </div>
+                    <select id="analyticsUserFilter" onchange="renderCharts()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold text-white focus:outline-none">
+                        <option value="ALL">كل الأولاد مع بعض</option>
+                    </select>
+                </div>
+                <div class="h-72 relative"><canvas id="prayerBreakdownChart"></canvas></div>
+            </section>
+
+        </div>
     </div>
 
     <script>
         // ==========================================
-        // 1. الإعدادات الأساسية (حط رابط السكريبت هنا)
+        // 1. الإعدادات الأساسية
         // ==========================================
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2NSnQpQzQckX_rfXYXP8wM9rHX7TE-6PTSEjeXz9RHfHtIo0nvCwOo8wGQGYgP9RyZg/exec"; 
 
         const USERS = {
-            "Zain":    { name: "زين",   pass: "111", avatar: "🦁", color: "#10b981" },
-            "Salma":    { name: "سلمي",   pass: "222", avatar: "🦅", color: "#3b82f6" },
-            "Layla": { name: "ليلي",  pass: "333", avatar: "🚀", color: "#f59e0b" },
+            "Zain":  { name: "زين",  pass: "111", avatar: "🦁", color: "#10b981" },
+            "Salma": { name: "سلمى", pass: "222", avatar: "🦅", color: "#3b82f6" },
+            "Layla": { name: "ليلى", pass: "333", avatar: "🚀", color: "#f59e0b" },
         };
 
         const PRAYERS = [
@@ -124,10 +218,12 @@
         ];
 
         const STATUSES = [
-            { key: "ontime", label: "في ميعادها", activeClass: "bg-emerald-500 text-slate-950 ring-2 ring-emerald-300" },
-            { key: "late",   label: "متأخرة",     activeClass: "bg-amber-400 text-slate-950 ring-2 ring-amber-200" },
-            { key: "missed", label: "مصلاهاش",    activeClass: "bg-rose-500 text-white ring-2 ring-rose-300" }
+            { key: "ontime", label: "في ميعادها", points: 10, activeClass: "bg-emerald-500 text-slate-950 ring-2 ring-emerald-300" },
+            { key: "late",   label: "متأخرة",     points: 5,  activeClass: "bg-amber-400 text-slate-950 ring-2 ring-amber-200" },
+            { key: "missed", label: "مصلاهاش",    points: 0,  activeClass: "bg-rose-500 text-white ring-2 ring-rose-300" }
         ];
+
+        const STATUS_POINTS = { ontime: 10, late: 5, missed: 0 };
 
         let currentUser = null;
         let allLogs = [];
@@ -146,18 +242,39 @@
             filterSelect.appendChild(opt);
         });
 
+        // دوال مساعدة للتقويم الهجري (الأشهر العربية)
+        function getHijriMonthKey(dateStr) {
+            if (!dateStr) return "";
+            const d = new Date(dateStr + "T12:00:00");
+            return new Intl.DateTimeFormat('en-u-ca-islamic', { year: 'numeric', month: 'numeric' }).format(d);
+        }
+
+        function getHijriMonthLabel(dateStr) {
+            if (!dateStr) return "";
+            const d = new Date(dateStr + "T12:00:00");
+            return new Intl.DateTimeFormat('ar-EG-u-ca-islamic', { month: 'long', year: 'numeric' }).format(d);
+        }
+
+        // مطابقة اسم المستخدم بدون حساسية لحالة الحروف (Zain == zain)
+        function findUserKey(inputName) {
+            const lower = inputName.trim().toLowerCase();
+            return Object.keys(USERS).find(k => k.toLowerCase() === lower) || null;
+        }
+
         // ==========================================
         // 2. تسجيل الدخول والخروج
         // ==========================================
         function login() {
-            const u = document.getElementById('usernameInput').value.trim().toLowerCase();
+            const rawUser = document.getElementById('usernameInput').value;
             const p = document.getElementById('passwordInput').value.trim();
-            if (USERS[u] && USERS[u].pass === p) {
-                currentUser = u;
+            const matchedKey = findUserKey(rawUser);
+
+            if (matchedKey && USERS[matchedKey].pass === p) {
+                currentUser = matchedKey;
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('appScreen').classList.remove('hidden');
-                document.getElementById('welcomeName').textContent = USERS[u].name;
-                document.getElementById('userAvatar').textContent = USERS[u].avatar;
+                document.getElementById('welcomeName').textContent = USERS[matchedKey].name;
+                document.getElementById('userAvatar').textContent = USERS[matchedKey].avatar;
                 document.getElementById('loginError').classList.add('hidden');
                 fetchDataFromSheet();
             } else {
@@ -172,6 +289,11 @@
             document.getElementById('passwordInput').value = '';
         }
 
+        function onDateChange() {
+            loadDayForCurrentUser();
+            renderRaceBanners();
+        }
+
         // ==========================================
         // 3. المزامنة مع Google Sheet
         // ==========================================
@@ -180,10 +302,10 @@
             statusEl.textContent = "جاري تحميل البيانات...";
             
             if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") {
-                // بيانات تجريبية في حالة عدم وضع رابط الشيت بعد
                 allLogs = JSON.parse(localStorage.getItem('prayerLogs_demo') || '[]');
                 statusEl.textContent = "وضع تجريبي (حط رابط الشيت)";
                 loadDayForCurrentUser();
+                renderRaceBanners();
                 renderCharts();
                 return;
             }
@@ -200,6 +322,7 @@
                 console.error(err);
             }
             loadDayForCurrentUser();
+            renderRaceBanners();
             renderCharts();
         }
 
@@ -215,10 +338,11 @@
                 isha: currentDayState.Isha
             };
 
-            // تحديث محلي سريع للرسم البياني
-            const idx = allLogs.findIndex(r => r.Date === date && r.User === currentUser);
+            // تحديث محلي سريع للرسم البياني والبانرات
+            const idx = allLogs.findIndex(r => r.Date === date && (r.User || "").toLowerCase() === currentUser.toLowerCase());
             const localObj = { Date: date, User: currentUser, Fajr: payload.fajr, Dhuhr: payload.dhuhr, Asr: payload.asr, Maghrib: payload.maghrib, Isha: payload.isha };
             if (idx > -1) allLogs[idx] = localObj; else allLogs.push(localObj);
+            renderRaceBanners();
             renderCharts();
 
             if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") {
@@ -231,7 +355,7 @@
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
-                    mode: 'no-cors', // ضروري مع Google Apps Script
+                    mode: 'no-cors',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
@@ -242,12 +366,84 @@
         }
 
         // ==========================================
-        // 4. واجهة تسجيل الصلوات
+        // 4. بانرات السباق اليومي والشهري (الهجري)
+        // ==========================================
+        function calcScoreForRecord(record) {
+            if (!record) return 0;
+            return PRAYERS.reduce((sum, p) => sum + (STATUS_POINTS[record[p.key]] || 0), 0);
+        }
+
+        function renderRaceBanners() {
+            const selectedDate = document.getElementById('datePicker').value;
+            document.getElementById('dailyRaceDateLabel').textContent = selectedDate;
+            document.getElementById('hijriMonthLabel').textContent = getHijriMonthLabel(selectedDate);
+
+            const userKeys = Object.keys(USERS);
+
+            // 1. السباق اليومي (بحد أقصى 50 نقطة لليوم)
+            const dailyScores = userKeys.map(k => {
+                const rec = allLogs.find(r => r.Date === selectedDate && (r.User || "").toLowerCase() === k.toLowerCase());
+                return { key: k, user: USERS[k], score: calcScoreForRecord(rec) };
+            }).sort((a, b) => b.score - a.score);
+
+            const medals = ["🥇", "🥈", "🥉"];
+            document.getElementById('dailyRaceList').innerHTML = dailyScores.map((item, idx) => {
+                const pct = Math.min(100, Math.round((item.score / 50) * 100));
+                return `
+                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-slate-700/60">
+                        <div class="flex items-center justify-between text-sm font-bold mb-2">
+                            <span class="flex items-center gap-2">
+                                <span>${medals[idx] || "⭐"}</span>
+                                <span>${item.user.avatar} ${item.user.name}</span>
+                            </span>
+                            <span class="text-emerald-400 font-black">${item.score} / 50 نقطة</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${item.user.color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. السباق الشهري (بناءً على الشهر الهجري للتاريخ المختار)
+            const targetHijriKey = getHijriMonthKey(selectedDate);
+            const monthlyScores = userKeys.map(k => {
+                const userMonthLogs = allLogs.filter(r =>
+                    (r.User || "").toLowerCase() === k.toLowerCase() &&
+                    getHijriMonthKey(r.Date) === targetHijriKey
+                );
+                const total = userMonthLogs.reduce((sum, rec) => sum + calcScoreForRecord(rec), 0);
+                return { key: k, user: USERS[k], score: total, days: userMonthLogs.length };
+            }).sort((a, b) => b.score - a.score);
+
+            const maxMonthly = Math.max(50, ...monthlyScores.map(m => m.score));
+            document.getElementById('monthlyRaceList').innerHTML = monthlyScores.map((item, idx) => {
+                const pct = Math.min(100, Math.round((item.score / maxMonthly) * 100));
+                return `
+                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-slate-700/60">
+                        <div class="flex items-center justify-between text-sm font-bold mb-2">
+                            <span class="flex items-center gap-2">
+                                <span>${medals[idx] || "⭐"}</span>
+                                <span>${item.user.avatar} ${item.user.name}</span>
+                                <span class="text-[11px] text-slate-400 font-normal">(${item.days} يوم)</span>
+                            </span>
+                            <span class="text-amber-400 font-black">${item.score} نقطة</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${item.user.color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 5. واجهة تسجيل الصلوات
         // ==========================================
         function loadDayForCurrentUser() {
             const date = document.getElementById('datePicker').value;
             document.getElementById('selectedDateLabel').textContent = date;
-            const existing = allLogs.find(r => r.Date === date && r.User === currentUser);
+            const existing = allLogs.find(r => r.Date === date && (r.User || "").toLowerCase() === currentUser.toLowerCase());
             if (existing) {
                 currentDayState = {
                     Fajr: existing.Fajr || "missed",
@@ -289,13 +485,12 @@
         }
 
         // ==========================================
-        // 5. رسم الجرافات التفاعلية (Chart.js)
+        // 6. رسم الجرافات التفاعلية (Chart.js)
         // ==========================================
         function renderCharts() {
             const userKeys = Object.keys(USERS);
             const userNames = userKeys.map(k => USERS[k].name);
 
-            // 1. إجمالي كل طفل (Stacked Bar)
             const ontimeCounts = userKeys.map(u => countUserStatus(u, 'ontime'));
             const lateCounts   = userKeys.map(u => countUserStatus(u, 'late'));
             const missedCounts = userKeys.map(u => countUserStatus(u, 'missed'));
@@ -318,7 +513,6 @@
                 }
             });
 
-            // 2. نسبة الالتزام العامة (نسبة في ميعادها %)
             const scores = userKeys.map((u, i) => {
                 const total = ontimeCounts[i] + lateCounts[i] + missedCounts[i];
                 return total > 0 ? Math.round((ontimeCounts[i] / total) * 100) : 0;
@@ -341,9 +535,10 @@
                 }
             });
 
-            // 3. تحليل كل صلاة على حدة
             const filter = document.getElementById('analyticsUserFilter').value;
-            const filteredLogs = filter === 'ALL' ? allLogs : allLogs.filter(r => r.User === filter);
+            const filteredLogs = filter === 'ALL'
+                ? allLogs
+                : allLogs.filter(r => (r.User || "").toLowerCase() === filter.toLowerCase());
             
             const pOntime = PRAYERS.map(p => filteredLogs.filter(r => r[p.key] === 'ontime').length);
             const pMissed = PRAYERS.map(p => filteredLogs.filter(r => r[p.key] === 'missed').length);
@@ -368,7 +563,7 @@
 
         function countUserStatus(userKey, statusKey) {
             let count = 0;
-            allLogs.filter(r => r.User === userKey).forEach(r => {
+            allLogs.filter(r => (r.User || "").toLowerCase() === userKey.toLowerCase()).forEach(r => {
                 PRAYERS.forEach(p => { if (r[p.key] === statusKey) count++; });
             });
             return count;
