@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رفيق الصلاة - تحدي الأبطال</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('prayerApp_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<style>
+:root{--bg:#efe6cf;--card:#fbf6e9;--nav:#fffdf6;--ink:#1f3d33;--line:#ddcfa8;--main:#1f7a5c;--on:#fff}
+:root[data-theme=dark]{--bg:#0b241f;--card:#12352d;--nav:#1b4a3f;--ink:#f3ecd8;--line:#2b5a4b;--main:#d9b45a;--on:#1c1705;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Baloo Bhaijaan 2',sans-serif;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23b08d3c' stroke-opacity='.16'%3E%3Cpath d='M18 18h28v28H18zM32 12l20 20-20 20-20-20z'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);padding:14px 12px 90px;text-align:center;font-size:15px}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid #e0b64a;outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:460px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.card{background:var(--card);border-radius:18px;padding:12px;border:1px solid var(--line)}
+h1{font-size:1.3rem}h2{font-size:1rem}
+.verse{font-family:Amiri,serif;font-size:1rem;line-height:2}
+.top{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}.top .grow{font-weight:800}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 9px;font-size:.85rem;min-height:30px;display:inline-flex;align-items:center}
+.big{justify-self:center;margin:auto;padding:6px 22px;border:0;border-radius:99px;background:var(--main);color:var(--on);font-weight:700}
+.field{width:200px;max-width:100%;display:block;margin:12px auto;padding:6px;border-radius:99px;border:1px solid var(--line);background:var(--nav);text-align:center}
+.heroes{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.hero{width:74px;padding:6px;border-radius:16px;border:2px solid transparent;background:none;font-weight:700}
+.hero span{display:block;font-size:2rem}.hero.on{border-color:var(--main);background:var(--nav)}
+.days{display:flex;justify-content:safe center;gap:5px;overflow-x:auto;padding:2px}
+.day{flex:0 0 52px;position:relative;padding:4px 2px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:.72rem;line-height:1.5;cursor:pointer}
+.day small,.day i{display:block;font-style:normal;opacity:.8}
+.day.on{background:var(--main);border-color:var(--main);color:var(--on)}
+.day input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.stars{font-size:1.3rem;letter-spacing:6px}
+.stars span{filter:grayscale(1);opacity:.3}.stars .ontime{filter:none;opacity:1}.stars .late{filter:none;opacity:.6}
+.prayer{border:0;color:#fff;padding:10px 8px;background:var(--sky);text-shadow:0 1px 2px #0006}
+.prayer h3{font-size:1.05rem;margin-bottom:6px}
+.choices{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.choice{border:1px solid #fff8;background:#0002;border-radius:99px;padding:2px 11px;font-size:.85rem}
+.choice.on{background:#fff;color:#14332a;text-shadow:none;font-weight:800}
+.row{margin-top:8px;font-size:.9rem}.row div:first-child{display:flex;justify-content:space-between}
+.bar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.months{display:flex;justify-content:safe center;gap:14px;overflow-x:auto;margin-top:6px;font-size:.85rem}.months>div{flex:0 0 auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo b{display:block}.duo .emoji{font-size:1.8rem}
+.ring{width:110px;height:110px;margin:8px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2e9e73 calc(var(--p)*1%),var(--line) 0)}
+.ring b{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.4rem}
+.week{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-top:8px;font-size:.65rem}
+.week div{width:44px}.week u{display:block;width:16px;margin:auto;border-radius:8px;background:var(--line);text-decoration:none}
+.week .best u{background:#2e9e73}.week .worst u{background:#d9606e}
+.key{font-size:.75rem;margin-top:8px}
+nav{position:fixed;bottom:8px;left:0;right:0;width:max-content;margin:auto;display:flex;gap:4px;background:var(--nav);border:1px solid var(--line);border-radius:99px;padding:4px;z-index:5;box-shadow:0 3px 12px #0002}
+nav button{border:0;background:none;border-radius:99px;padding:3px 14px;font-size:.85rem;white-space:nowrap}
+nav button.on{background:var(--main);color:var(--on)}
+.spin{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="wrap center">
+ <div class="card">
+  <div style="font-size:3.5rem">🕌</div><h1>تحدي الأبطال للصلاة</h1>
+  <p class="verse">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</p>
+  <h2>إنت مين يا بطل؟</h2>
+  <div id="heroPick" class="heroes"></div>
+  <input id="passwordInput" class="field" type="password" inputmode="numeric" placeholder="اكتب كلمة السر" aria-label="كلمة السر" onkeydown="if(event.key==='Enter') login()">
+  <p id="loginError" class="hidden">اختار اسمك واكتب كلمة السر الصح 🙂</p>
+  <button class="big" onclick="login()">يلا بينا 🚀</button>
+ </div>
+</div>
+
+<div id="appScreen" class="wrap hidden">
+ <header class="top">
+  <span id="userAvatar"></span>
+  <span class="grow">أهلاً <span id="welcomeName"></span></span>
+  <span id="streak" class="pill" title="أيام ورا بعض كل الصلوات في ميعادها">🔥 0</span>
+  <button class="pill" onclick="toggleTheme()" aria-label="الوضع الليلي">🌓</button>
+  <button id="syncBtn" class="pill" onclick="manualSync()" aria-label="مزامنة"><span id="syncIcon">🔄</span></button>
+  <button class="pill" onclick="logout()">خروج</button>
+ </header>
+
+ <div id="tab-log" class="wrap">
+  <div id="dayChips" class="days"></div>
+  <section class="card center">
+   <h2 id="dayTitle"></h2>
+   <div id="starRow" class="stars"></div>
+   <p id="dayMessage"></p>
+   <small id="saveStatus" aria-live="polite"></small>
+  </section>
+  <div id="prayers" class="wrap"></div>
+  <button class="big" onclick="markAllOnTime()">✨ الكل في ميعادها</button>
+ </div>
+
+ <div id="tab-race" class="wrap hidden">
+  <p class="card center verse">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾</p>
+  <section class="card"><h2>👑 أبطال الشهور اللي فاتت</h2><div id="champions" class="months"></div></section>
+  <section class="card"><h2>⚡ سباق النهارده</h2><div id="dailyRace"></div></section>
+  <section class="card"><h2>🌙 سباق شهر <span id="hijriMonth"></span></h2><div id="monthlyRace"></div></section>
+ </div>
+
+ <div id="tab-analytics" class="wrap hidden">
+  <h2 id="statsTitle"></h2>
+  <section class="card">⏰ صلواتك في ميعادها<div class="ring" id="ring"><b id="kpiOnTime"></b></div><small>🔥 أطول أيام كاملة ورا بعض: <span id="kpiStreak"></span></small></section>
+  <section class="duo">
+   <div class="card"><span class="emoji">😔</span><br>أكتر صلاة بتفوتك<b id="kpiMissed"></b></div>
+   <div class="card"><span class="emoji">🐢</span><br>أكتر صلاة بتأخرها<b id="kpiLate"></b></div>
+  </section>
+  <section class="card"><h2>كل صلاة عاملة إيه؟</h2><div id="perPrayer"></div><p class="key">🟢 في ميعادها 🟡 متأخرة 🔴 مصلاهاش</p></section>
+  <section class="card"><h2>أيامك في الأسبوع</h2><div id="week" class="week"></div><p id="kpiDays"></p></section>
+ </div>
+</div>
+
+<nav id="bottomNav" class="hidden">
+ <button id="nav-log" class="on" onclick="switchTab('log')">🤲 صلاتي</button>
+ <button id="nav-race" onclick="switchTab('race')">🏆 السباق</button>
+ <button id="nav-analytics" onclick="switchTab('analytics')">⭐ إحصائياتي</button>
+</nav>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2NSnQpQzQckX_rfXYXP8wM9rHX7TE-6PTSEjeXz9RHfHtIo0nvCwOo8wGQGYgP9RyZg/exec";
+const USERS = {
+  Zain:  { name: "زين",  pass: "111", avatar: "🦁", color: "#34d399" },
+  Salma: { name: "سلمى", pass: "222", avatar: "🦅", color: "#60a5fa" },
+  Layla: { name: "ليلى", pass: "333", avatar: "🚀", color: "#fbbf24" },
+};
+const PRAYERS = [
+  { key: "Fajr", label: "الفجر", icon: "🌅", color: "linear-gradient(135deg,#2c3670,#8a5a8c,#c4707a)" },
+  { key: "Dhuhr", label: "الظهر", icon: "☀️", color: "linear-gradient(135deg,#0f6fae,#2b93c4)" },
+  { key: "Asr", label: "العصر", icon: "🌤️", color: "linear-gradient(135deg,#a8660f,#cc8420)" },
+  { key: "Maghrib", label: "المغرب", icon: "🌇", color: "linear-gradient(135deg,#c4561f,#a8344a,#5b2a66)" },
+  { key: "Isha", label: "العشاء", icon: "🌙", color: "linear-gradient(135deg,#0a1033,#1f2f66)" }
+];
+const STATUSES = [
+  { key: "ontime", label: "في ميعادها", face: "😍", points: 10 },
+  { key: "late", label: "متأخرة", face: "🙂", points: 5 },
+  { key: "missed", label: "مصلاهاش", face: "😔", points: 0 }
+];
+const WEEKDAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const DEBOUNCE = 3500;
+const $ = id => document.getElementById(id);
+
+let activeTab = 'log', currentUser = null, pickedUser = null, allLogs = [];
+let saveTimer = null, flushing = null, syncing = false;
+const pending = new Map(), inflight = new Map();
+
+// التاريخ بتوقيت الجهاز (مش UTC)
+const dateStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const atNoon = s => new Date(s + "T12:00:00");
+let today = dateStr(), selected = today;
+
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+function normalizeDate(v) {
+  const s = String(v || '').trim();
+  const m = s.match(/^\d{4}-\d{2}-\d{2}/);
+  if (m) return m[0];
+  const d = new Date(s);
+  return s && !isNaN(d) ? dateStr(d) : s;
+}
+const rowKey = (date, user) => `${normalizeDate(date)}__${String(user || '').trim().toLowerCase()}`;
+const value = v => STATUSES.some(s => s.key === v) ? v : null;
+const score = r => r ? PRAYERS.reduce((t, p) => t + (STATUSES.find(s => s.key === r[p.key])?.points || 0), 0) : 0;
+const userLogs = u => allLogs.filter(r => r.User.toLowerCase() === u.toLowerCase()).sort((a, b) => a.Date.localeCompare(b.Date));
+const record = (date, u) => allLogs.find(r => rowKey(r.Date, r.User) === rowKey(date, u));
+
+function dedupe(rows) {
+  const map = new Map();
+  (rows || []).forEach(r => {
+    if (!r || !r.Date || !r.User) return;
+    const row = { Date: normalizeDate(r.Date), User: String(r.User).trim() };
+    PRAYERS.forEach(p => row[p.key] = value(r[p.key]));
+    map.set(rowKey(row.Date, row.User), row);
+  });
+  return [...map.values()];
+}
+
+// الشهور الهجرية
+const hijriKey = s => {
+  const p = new Intl.DateTimeFormat('en-u-ca-islamic', { year: 'numeric', month: '2-digit' }).formatToParts(atNoon(s));
+  return p.find(x => x.type === 'year')?.value + '-' + p.find(x => x.type === 'month')?.value;
+};
+const hijriLabel = s => new Intl.DateTimeFormat('ar-EG-u-ca-islamic', { month: 'long', year: 'numeric' }).format(atNoon(s));
+
+function streaks(u) {
+  let best = 0, run = 0, prev = null;
+  userLogs(u).forEach(r => {
+    const next = prev && Math.round((atNoon(r.Date) - atNoon(prev)) / 864e5) === 1;
+    run = score(r) === 50 ? (next ? run + 1 : 1) : 0;
+    best = Math.max(best, run);
+    prev = r.Date;
+  });
+  const recent = prev && Math.round((atNoon(today) - atNoon(prev)) / 864e5) <= 1;
+  return { best, current: recent ? run : 0 };
+}
+
+// ---------- الدخول ----------
+function pickHero(key) {
+  pickedUser = key;
+  document.querySelectorAll('.hero').forEach(b => b.classList.toggle('on', b.dataset.k === key));
+  $('passwordInput').focus();
+}
+function login() {
+  if (pickedUser && USERS[pickedUser].pass === $('passwordInput').value.trim()) {
+    store.set('prayerApp_currentUser', pickedUser);
+    enter(pickedUser);
+  } else $('loginError').classList.remove('hidden');
+}
+function showScreens(inside) {
+  $('loginScreen').classList.toggle('hidden', inside);
+  $('appScreen').classList.toggle('hidden', !inside);
+  $('bottomNav').classList.toggle('hidden', !inside);
+}
+function enter(key) {
+  currentUser = key;
+  today = dateStr(); selected = today;
+  showScreens(true);
+  $('loginError').classList.add('hidden');
+  $('welcomeName').textContent = USERS[key].name;
+  $('userAvatar').textContent = USERS[key].avatar;
+  try { allLogs = dedupe(JSON.parse(store.get('prayerLogs_cache') || '[]')); } catch (e) {}
+  switchTab('log');
+  refresh();
+  fetchData();
+}
+function logout() {
+  flushQueue();
+  currentUser = pickedUser = null;
+  store.del('prayerApp_currentUser');
+  document.querySelectorAll('.hero').forEach(b => b.classList.remove('on'));
+  $('passwordInput').value = '';
+  showScreens(false);
+}
+
+// ---------- التنقل ----------
+function switchTab(tab) {
+  activeTab = tab;
+  ['log', 'race', 'analytics'].forEach(t => {
+    $('tab-' + t).classList.toggle('hidden', t !== tab);
+    $('nav-' + t).classList.toggle('on', t === tab);
+  });
+  window.scrollTo(0, 0);
+  if (tab === 'analytics') renderAnalytics();
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  store.set('prayerApp_theme', t);
+  if (activeTab === 'analytics') renderAnalytics();
+}
+function selectDay(d) {
+  if (!currentUser) return;
+  selected = !d || d > today ? today : d;
+  renderDay();
+}
+
+// ---------- سجل الصلوات ----------
+function renderChips() {
+  const old = $('dayChips').scrollLeft;
+  let html = '', inRange = false;
+  for (let i = 0; i < 7; i++) {
+    const d = atNoon(today);
+    d.setDate(d.getDate() - i);
+    const ds = dateStr(d), rec = record(ds, currentUser);
+    const done = rec ? PRAYERS.filter(p => rec[p.key]).length : 0;
+    if (ds === selected) inRange = true;
+    const title = i === 0 ? 'النهارده' : i === 1 ? 'إمبارح' : WEEKDAYS[d.getDay()];
+    const sub = i < 2 ? WEEKDAYS[d.getDay()] : `${d.getDate()}/${d.getMonth() + 1}`;
+    html += `<button class="day ${ds === selected ? 'on' : ''}" onclick="selectDay('${ds}')">${title}<small>${sub}</small><i>${done === 5 ? '✅' : '⭐ ' + done + '/5'}</i></button>`;
+  }
+  $('dayChips').innerHTML = html + `<label class="day ${inRange ? '' : 'on'}">يوم تاني<small>📅</small><i>${inRange ? 'اختار' : selected.slice(5)}</i>
+    <input type="date" aria-label="اختار يوم" max="${today}" value="${selected}" onchange="selectDay(this.value)" onclick="try{this.showPicker()}catch(e){}"></label>`;
+  $('dayChips').scrollLeft = old;
+}
+function renderDay() {
+  renderChips();
+  const rec = record(selected, currentUser) || {};
+  const left = PRAYERS.filter(p => !rec[p.key]).length;
+  const word = left === 1 ? 'صلاة واحدة' : left === 2 ? 'صلاتين' : `${left} صلوات`;
+  $('dayTitle').textContent = `يوم ${WEEKDAYS[atNoon(selected).getDay()]} ${atNoon(selected).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}`;
+  $('starRow').innerHTML = PRAYERS.map(p => `<span class="${rec[p.key] || ''}">⭐</span>`).join('');
+  $('dayMessage').textContent = left ? `معاك ${score(rec)} نقطة، وفاضل تسجل ${word}` : `خلصت تسجيل اليوم 🎉 معاك ${score(rec)} من 50`;
+  $('prayers').innerHTML = PRAYERS.map(p => `
+    <div class="card prayer" style="--sky:${p.color}">
+      <h3>${p.icon} ${p.label}</h3>
+      <div class="choices">${STATUSES.map(s => `<button class="choice ${s.key} ${rec[p.key] === s.key ? 'on' : ''}" aria-pressed="${rec[p.key] === s.key}" onclick="setStatus('${p.key}','${s.key}')"><b>${s.face}</b>${s.label}</button>`).join('')}</div>
+    </div>`).join('');
+}
+function setStatus(prayer, status) { save({ [prayer]: status }); }
+function markAllOnTime() { save(Object.fromEntries(PRAYERS.map(p => [p.key, 'ontime']))); }
+
+function save(changes) {
+  if (!currentUser) return;
+  const old = record(selected, currentUser) || {};
+  const row = { Date: selected, User: currentUser };
+  PRAYERS.forEach(p => row[p.key] = changes[p.key] ?? old[p.key] ?? null);
+  const key = rowKey(selected, currentUser);
+  allLogs = dedupe([...allLogs, row]);
+  store.set('prayerLogs_cache', JSON.stringify(allLogs));
+  const item = { date: selected, user: currentUser };
+  PRAYERS.forEach(p => item[p.key.toLowerCase()] = row[p.key]);
+  pending.set(key, item);
+  refresh();
+  $('saveStatus').textContent = 'هيتحفظ كمان شوية...';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushQueue, DEBOUNCE);
+}
+
+// ---------- المزامنة ----------
+function flushQueue() {
+  if (flushing) return flushing;
+  flushing = (async () => {
+    while (pending.size) {
+      const batch = [...pending];
+      pending.clear();
+      batch.forEach(([k, v]) => inflight.set(k, v));
+      try {
+        $('saveStatus').textContent = 'جاري الحفظ...';
+        await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ items: batch.map(x => x[1]) }) });
+        batch.forEach(([k]) => inflight.delete(k));
+        $('saveStatus').textContent = 'اتحفظ ✅';
+      } catch (e) {
+        batch.forEach(([k, v]) => { inflight.delete(k); if (!pending.has(k)) pending.set(k, v); });
+        $('saveStatus').textContent = 'مفيش نت، دوس 🔄 بعد شوية';
+        break;
+      }
+    }
+  })().finally(() => flushing = null);
+  return flushing;
+}
+async function fetchData() {
+  try {
+    const res = await fetch(`${GOOGLE_SCRIPT_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    const json = await res.json();
+    if (json.status === 'success' && Array.isArray(json.data)) {
+      // التعديلات اللي لسه ما اتحفظتش تفضل هي الأحدث
+      const local = [...inflight.values(), ...pending.values()].map(p => {
+        const row = { Date: p.date, User: p.user };
+        PRAYERS.forEach(x => row[x.key] = p[x.key.toLowerCase()]);
+        return row;
+      });
+      allLogs = dedupe([...json.data, ...local]);
+      store.set('prayerLogs_cache', JSON.stringify(allLogs));
+    }
+  } catch (e) {
+    $('saveStatus').textContent = 'مفيش اتصال دلوقتي';
+    console.error(e);
+  }
+  refresh();
+}
+async function manualSync() {
+  if (syncing) return;
+  syncing = true;
+  $('syncIcon').classList.add('spin'); $('syncBtn').disabled = true;
+  clearTimeout(saveTimer);
+  await flushQueue();
+  await fetchData();
+  $('syncIcon').classList.remove('spin'); $('syncBtn').disabled = false;
+  syncing = false;
+}
+window.addEventListener('beforeunload', () => {
+  const items = [...new Map([...inflight, ...pending]).values()];
+  if (items.length && navigator.sendBeacon)
+    navigator.sendBeacon(GOOGLE_SCRIPT_URL, new Blob([JSON.stringify({ items })], { type: 'text/plain;charset=utf-8' }));
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { clearTimeout(saveTimer); flushQueue(); }
+  else if (currentUser && dateStr() !== today) { today = selected = dateStr(); refresh(); }
+});
+
+// ---------- العرض ----------
+function refresh() {
+  if (!currentUser) return;
+  renderDay();
+  $('streak').textContent = `🔥 ${streaks(currentUser).current}`;
+  renderRace();
+  if (activeTab === 'analytics') renderAnalytics();
+}
+function raceRows(list, max, unit) {
+  return list.sort((a, b) => b.score - a.score).map((x, i) => `
+    <div class="row"><div><span>${["🥇","🥈","🥉"][i] || "⭐"} ${x.u.avatar} ${x.u.name}</span><span>${x.score} ${unit}</span></div>
+    <div class="bar"><i style="width:${Math.min(100, x.score / max * 100)}%;background:${x.u.color}"></i></div></div>`).join('');
+}
+function monthScores(key) {
+  return Object.entries(USERS).map(([k, u]) => ({ u,
+    score: userLogs(k).filter(r => hijriKey(r.Date) === key).reduce((t, r) => t + score(r), 0) }));
+}
+function renderRace() {
+  $('dailyRace').innerHTML = raceRows(Object.entries(USERS).map(([k, u]) => ({ u, score: score(record(today, k)) })), 50, 'من 50');
+  const key = hijriKey(today), month = monthScores(key);
+  $('hijriMonth').textContent = hijriLabel(today);
+  $('monthlyRace').innerHTML = raceRows(month, Math.max(50, ...month.map(x => x.score)), 'نقطة');
+
+  const seen = new Set([key]), cards = [];
+  const d = atNoon(today);
+  for (let i = 0; i < 12 && seen.size < 6; i++) {
+    d.setDate(d.getDate() - 20);
+    const ds = dateStr(d), k = hijriKey(ds);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const list = monthScores(k).sort((a, b) => b.score - a.score);
+    if (!list[0].score) continue;
+    const tie = list[1] && list[1].score === list[0].score;
+    cards.push(`<div class="center"><small>${hijriLabel(ds)}</small><br><b>${tie ? '🤝 تعادل' : list[0].u.avatar + ' ' + list[0].u.name}</b><br>${list[0].score} نقطة</div>`);
+  }
+  $('champions').innerHTML = cards.join('') || '<p>لسه مفيش أبطال، ممكن تبقى أول واحد 💪</p>';
+}
+function renderAnalytics() {
+  if (!currentUser) return;
+  const logs = userLogs(currentUser);
+  const count = (p, s) => logs.filter(r => r[p.key] === s).length;
+  const total = s => PRAYERS.reduce((t, p) => t + count(p, s), 0);
+  const all = total('ontime') + total('late') + total('missed');
+  const pct = all ? Math.round(total('ontime') / all * 100) : 0;
+  $('statsTitle').textContent = `إحصائياتك إنت بس يا ${USERS[currentUser].name} ${USERS[currentUser].avatar}`;
+  $('ring').style.setProperty('--p', pct);
+  $('kpiOnTime').textContent = `${pct}%`;
+  $('kpiStreak').textContent = `${streaks(currentUser).best} يوم`;
+  const top = s => {
+    const max = Math.max(...PRAYERS.map(p => count(p, s)));
+    if (!max) return all ? 'ولا واحدة 🌟' : 'لسه بدري';
+    return PRAYERS.filter(p => count(p, s) === max).map(p => p.label).join(' و') + ` (${max} مرة)`;
+  };
+  $('kpiMissed').textContent = top('missed');
+  $('kpiLate').textContent = top('late');
+  $('perPrayer').innerHTML = PRAYERS.map(p => {
+    const sum = STATUSES.reduce((t, s) => t + count(p, s.key), 0);
+    return `<div class="row"><div><span>${p.icon} ${p.label}</span><span>${count(p, 'ontime')} من ${sum} في ميعادها</span></div><div class="bar">${
+      STATUSES.map((s, i) => `<i style="width:${sum ? count(p, s.key) / sum * 100 : 0}%;background:${['#2e9e73', '#e6b83f', '#d9606e'][i]}"></i>`).join('')}</div></div>`;
+  }).join('');
+
+  // النهارده لو لسه ما خلصش ما يتحسبش في متوسط الأيام
+  const full = logs.filter(r => r.Date !== today || PRAYERS.every(p => r[p.key]));
+  const days = WEEKDAYS.map((name, i) => {
+    const list = full.filter(r => atNoon(r.Date).getDay() === i);
+    return { name, avg: list.length ? Math.round(list.reduce((t, r) => t + score(r), 0) / list.length) : null };
+  });
+  const known = days.filter(d => d.avg !== null).map(d => d.avg);
+  const max = Math.max(...known), min = Math.min(...known);
+  const differ = known.length > 1 && max !== min;
+  $('week').innerHTML = days.map(d => `<div class="${differ && d.avg === max ? 'best' : differ && d.avg === min ? 'worst' : ''}">${d.avg ?? '-'}<u style="height:${4 + (d.avg || 0)}px"></u>${d.name}</div>`).join('');
+  const names = v => days.filter(d => d.avg === v).map(d => d.name).join(' و');
+  $('kpiDays').textContent = differ ? `🌟 أكتر التزام: ${names(max)} ، 💪 محتاج همة: ${names(min)}` : 'سجل أيام أكتر عشان نعرف أحسن يوم ليك';
+}
+
+$('heroPick').innerHTML = Object.entries(USERS).map(([k, u]) =>
+  `<button class="hero" data-k="${k}" onclick="pickHero('${k}')"><span>${u.avatar}</span>${u.name}</button>`).join('');
+const savedUser = store.get('prayerApp_currentUser');
+if (USERS[savedUser]) enter(savedUser);
+</script>
+</body>
+</html>
