@@ -10,8 +10,8 @@
     <style>
         body {
             font-family: 'Cairo', sans-serif;
-            background: linear-gradient(135deg, #0b1120 0%, #162238 50%, #0f172a 100%);
-            color: #f8fafc;
+            background: linear-gradient(155deg, #051812 0%, #0b2c22 52%, #04140f 100%);
+            color: #ecfdf5;
             min-height: 100vh;
             position: relative;
             overflow-x: hidden;
@@ -22,19 +22,18 @@
         .quran-verse-ornate {
             font-family: 'Amiri', serif;
             color: #fde68a;
-            text-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
-            letter-spacing: 0.02em;
+            letter-spacing: 0.01em;
         }
-        .glass {
-            background: rgba(30, 41, 59, 0.78);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .surface {
+            background: rgba(9, 34, 26, 0.72);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(167, 243, 208, 0.12);
         }
         .btn-status {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.16s ease;
         }
         .btn-status:active {
-            transform: scale(0.95);
+            transform: scale(0.97);
         }
         .bg-quotes-layer {
             position: fixed;
@@ -47,110 +46,117 @@
         .bg-quote {
             position: absolute;
             font-family: 'Amiri', serif;
-            color: rgba(16, 185, 129, 0.08);
+            color: rgba(167, 243, 208, 0.055);
             white-space: nowrap;
-            text-shadow: 0 0 20px rgba(16, 185, 129, 0.05);
         }
         .content-layer {
             position: relative;
             z-index: 1;
         }
         .tab-active {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #022c22;
-            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+            background: rgba(52, 211, 153, 0.2);
+            color: #a7f3d0;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+        }
+        .mobile-nav-bar {
+            background: rgba(20, 62, 48, 0.92);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(167, 243, 208, 0.22);
+        }
+        /* ألوان هادئة داخل إطار كل صلاة حسب وقتها */
+        .prayer-fajr {
+            background: linear-gradient(180deg, rgba(56, 78, 122, 0.32) 0%, rgba(12, 34, 38, 0.75) 100%);
+            border-color: rgba(147, 197, 253, 0.22);
+        }
+        .prayer-dhuhr {
+            background: linear-gradient(180deg, rgba(180, 138, 44, 0.28) 0%, rgba(12, 34, 26, 0.75) 100%);
+            border-color: rgba(253, 224, 71, 0.22);
+        }
+        .prayer-asr {
+            background: linear-gradient(180deg, rgba(180, 106, 36, 0.28) 0%, rgba(12, 34, 26, 0.75) 100%);
+            border-color: rgba(251, 191, 36, 0.22);
+        }
+        .prayer-maghrib {
+            background: linear-gradient(180deg, rgba(164, 67, 62, 0.30) 0%, rgba(14, 28, 28, 0.78) 100%);
+            border-color: rgba(253, 164, 175, 0.22);
+        }
+        .prayer-isha {
+            background: linear-gradient(180deg, rgba(22, 52, 74, 0.42) 0%, rgba(8, 24, 24, 0.82) 100%);
+            border-color: rgba(103, 232, 249, 0.20);
         }
     </style>
 </head>
-<body class="p-3 sm:p-4 md:p-8 pb-24 md:pb-8">
+<body class="p-3 sm:p-4 md:p-7 pb-24 md:pb-8">
 
-    <!-- خلفية الآيات والأحاديث عن الصلاة -->
+    <!-- خلفية خفيفة من التراث الإسلامي -->
     <div class="bg-quotes-layer" aria-hidden="true">
-        <div class="bg-quote text-2xl md:text-4xl font-bold" style="top: 4%; right: 3%; transform: rotate(-6deg);">
+        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 6%; right: 4%; transform: rotate(-4deg);">
             ﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾
         </div>
-        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 18%; left: 4%; transform: rotate(5deg);">
-            ﴿ وَأَقِمِ الصَّلَاةَ لِذِكْرِي ﴾
-        </div>
-        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 34%; right: 8%; transform: rotate(-4deg);">
+        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 38%; left: 3%; transform: rotate(4deg);">
             « الصَّلَاةُ عِمَادُ الدِّينِ »
         </div>
-        <div class="bg-quote text-2xl md:text-4xl font-bold" style="top: 48%; left: 2%; transform: rotate(7deg);">
-            ﴿ حَافِظُوا عَلَى الصَّلَوَاتِ وَالصَّلَاةِ الْوُسْطَىٰ ﴾
-        </div>
-        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 63%; right: 5%; transform: rotate(-5deg);">
-            « أَوَّلُ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ الصَّلَاةُ »
-        </div>
-        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 78%; left: 6%; transform: rotate(4deg);">
+        <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 72%; right: 6%; transform: rotate(-3deg);">
             ﴿ وَاسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ﴾
-        </div>
-        <div class="bg-quote text-xl md:text-3xl font-bold" style="top: 90%; right: 12%; transform: rotate(-3deg);">
-            ﴿ وَأْمُرْ أَهْلَكَ بِالصَّلَاةِ وَاصْطَبِرْ عَلَيْهَا ﴾
         </div>
     </div>
 
     <div class="content-layer">
 
         <!-- شاشة تسجيل الدخول -->
-        <div id="loginScreen" class="max-w-md mx-auto mt-12 md:mt-16 glass rounded-3xl p-7 md:p-8 shadow-2xl text-center">
-            <div class="w-20 h-20 mx-auto bg-emerald-500/20 text-emerald-400 rounded-2xl flex items-center justify-center text-4xl mb-4 border border-emerald-500/30">🕌</div>
-            <h1 class="text-3xl font-black mb-1 bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">تحدي الأبطال للصلاة</h1>
-            <p class="font-quran text-emerald-300/80 text-lg mb-2">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
-            <p class="text-slate-400 text-sm mb-8">سجّل دخولك عشان تتابع صلاتك وتشوف ترتيبك مع إخواتك!</p>
+        <div id="loginScreen" class="max-w-sm mx-auto mt-14 md:mt-20 surface rounded-2xl p-6 text-center">
+            <div class="w-14 h-14 mx-auto bg-emerald-900/60 text-emerald-300 rounded-xl flex items-center justify-center text-2xl mb-3 border border-emerald-400/20">🕌</div>
+            <h1 class="text-2xl font-black text-emerald-200">تحدي الأبطال للصلاة</h1>
+            <p class="font-quran text-amber-200/80 text-base mt-1 mb-1">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
+            <p class="text-emerald-100/60 text-xs mb-6">سجّل دخولك لمتابعة صلاتك وترتيبك</p>
             
-            <div class="space-y-4 text-right">
-                <div>
-                    <label class="block text-sm font-bold text-slate-300 mb-1">اسم البطل (Username)</label>
-                    <input id="usernameInput" type="text" placeholder="مثال: Zain أو Salma أو Layla" onkeydown="if(event.key==='Enter') login()" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-300 mb-1">كلمة السر (Password)</label>
-                    <input id="passwordInput" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter') login()" class="w-full px-4 py-3 rounded-xl bg-slate-900/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500">
-                </div>
-                <p id="loginError" class="text-rose-400 text-sm font-bold hidden">اسم المستخدم أو كلمة السر غلط!</p>
-                <button onclick="login()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/25 transition">دخول 🚀</button>
+            <div class="space-y-3 text-center">
+                <input id="usernameInput" type="text" placeholder="اسم البطل (Zain / Salma / Layla)" onkeydown="if(event.key==='Enter') login()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#061c15]/80 border border-emerald-400/20 text-white text-sm text-center focus:outline-none focus:border-emerald-400">
+                <input id="passwordInput" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter') login()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#061c15]/80 border border-emerald-400/20 text-white text-sm text-center focus:outline-none focus:border-emerald-400">
+                <p id="loginError" class="text-rose-300 text-xs font-bold hidden">اسم المستخدم أو كلمة السر غلط</p>
+                <button onclick="login()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-black text-sm transition">دخول</button>
             </div>
         </div>
 
         <!-- الشاشة الرئيسية -->
-        <div id="appScreen" class="max-w-6xl mx-auto hidden space-y-5">
+        <div id="appScreen" class="max-w-5xl mx-auto hidden space-y-4">
             
             <!-- الهيدر -->
-            <header class="glass rounded-2xl p-4 md:p-6 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5 flex-wrap">
-                    <div id="userAvatar" class="w-12 h-12 rounded-xl bg-emerald-500 flex items-center justify-center text-2xl shadow-lg">🌟</div>
+            <header class="surface rounded-2xl px-4 py-3.5 flex flex-col items-center text-center gap-2.5 md:flex-row md:justify-between md:text-right">
+                <div class="flex flex-col items-center md:flex-row md:items-center gap-2.5">
+                    <div id="userAvatar" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-300/25 flex items-center justify-center text-xl">🌟</div>
                     <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h2 class="text-lg md:text-xl font-black">أهلاً يا بطل، <span id="welcomeName" class="text-emerald-400"></span></h2>
-                            <span id="headerStreakBadge" title="الأيام المتتالية الكاملة (50/50)" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
-                                🔥 سلسلة: 0 يوم
+                        <div class="flex items-center justify-center md:justify-start gap-2 flex-wrap">
+                            <h2 class="text-base md:text-lg font-black text-emerald-50">أهلاً <span id="welcomeName" class="text-emerald-300"></span></h2>
+                            <span id="headerStreakBadge" title="الأيام المتتالية الكاملة (50/50)" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/25">
+                                🔥 0 يوم
                             </span>
                         </div>
-                        <p class="text-xs text-slate-400">تجميع ذكي للتعديلات وحفظ صف واحد لكل طفل في اليوم بدون تكرار.</p>
+                        <p class="text-[11px] text-emerald-100/55">حفظ تلقائي مجمّع بدون تكرار</p>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <input type="date" id="datePicker" onchange="onDateChange()" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm font-bold focus:outline-none focus:border-emerald-500">
-                    <button id="syncBtn" onclick="manualSyncFromSheet()" title="إرسال التعديلات المعلقة ثم جلب أحدث بيانات الجميع" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-black flex items-center gap-1.5 transition">
+                <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                    <input type="date" id="datePicker" onchange="onDateChange()" class="px-2.5 py-1.5 rounded-lg bg-[#061c15]/80 border border-emerald-300/20 text-emerald-50 text-xs font-bold focus:outline-none focus:border-emerald-400">
+                    <button id="syncBtn" onclick="manualSyncFromSheet()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-300/25 text-xs font-bold flex items-center gap-1 transition">
                         <span id="syncIcon">🔄</span>
                         <span>مزامنة</span>
                     </button>
-                    <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 text-xs sm:text-sm font-bold transition">خروج</button>
+                    <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-[#061c15]/70 hover:bg-rose-500/20 text-emerald-100/80 hover:text-rose-200 border border-emerald-300/15 text-xs font-bold transition">خروج</button>
                 </div>
             </header>
 
             <!-- شريط التبويبات للديسكتوب -->
-            <nav class="hidden md:grid grid-cols-3 gap-3 glass p-2 rounded-2xl">
-                <button id="nav-race-desktop" onclick="switchTab('race')" class="py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition tab-active">
+            <nav class="hidden md:grid grid-cols-3 gap-2 surface p-1.5 rounded-xl">
+                <button id="nav-race-desktop" onclick="switchTab('race')" class="py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition tab-active">
                     <span>🏆</span>
                     <span>سباق الأبطال</span>
                 </button>
-                <button id="nav-log-desktop" onclick="switchTab('log')" class="py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70 transition">
+                <button id="nav-log-desktop" onclick="switchTab('log')" class="py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 text-emerald-100/75 hover:bg-emerald-950/60 transition">
                     <span>📝</span>
                     <span>سجل صلواتك</span>
-                    <span id="logBadgeDesktop" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">5</span>
+                    <span id="logBadgeDesktop" class="text-[10px] font-black px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-200">5</span>
                 </button>
-                <button id="nav-analytics-desktop" onclick="switchTab('analytics')" class="py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70 transition">
+                <button id="nav-analytics-desktop" onclick="switchTab('analytics')" class="py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 text-emerald-100/75 hover:bg-emerald-950/60 transition">
                     <span>📊</span>
                     <span>تحليلات البيانات</span>
                 </button>
@@ -159,38 +165,25 @@
             <!-- ========================================== -->
             <!-- Tab 1: سباق الأبطال -->
             <!-- ========================================== -->
-            <div id="tab-race" class="space-y-5">
-                <!-- شريط الأشهر الهجرية الستة الأخيرة في صف واحد -->
-                <section class="glass rounded-3xl p-4 md:p-5 border border-indigo-400/30 bg-gradient-to-l from-indigo-950/60 via-slate-900/80 to-emerald-950/40">
-                    <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-                        <h3 class="text-base md:text-lg font-black text-indigo-300 flex items-center gap-2">👑 أبطال الأشهر الهجرية (آخر 6 شهور)</h3>
-                        <span class="text-[11px] text-slate-400">اسحب أفقياً على الموبايل لرؤية الشهور</span>
-                    </div>
-                    <div id="monthlyChampionsStrip" class="flex flex-nowrap gap-3 overflow-x-auto pb-1"></div>
+            <div id="tab-race" class="space-y-4">
+                <!-- أبطال الأشهر الهجرية الستة -->
+                <section class="surface rounded-2xl p-4 text-center">
+                    <h3 class="text-sm font-black text-amber-200/90 mb-2.5">👑 أبطال الأشهر الهجرية (آخر 6 شهور)</h3>
+                    <div id="monthlyChampionsStrip" class="flex flex-nowrap gap-2.5 overflow-x-auto pb-1 justify-start md:justify-center"></div>
                 </section>
 
                 <!-- السباق اليومي والشهري -->
-                <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="glass rounded-3xl p-5 md:p-6 border border-emerald-500/30 bg-gradient-to-br from-emerald-950/60 to-slate-900/80">
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <h3 class="text-lg font-black text-emerald-400 flex items-center gap-2">⚡ سباق النقاط اليومي</h3>
-                                <p class="text-xs text-slate-400">ليوم <span id="dailyRaceDateLabel" class="font-bold text-slate-200"></span> (في ميعادها: 10 | متأخرة: 5 | مصلاهاش: 0)</p>
-                            </div>
-                            <span class="text-2xl">🏁</span>
-                        </div>
-                        <div id="dailyRaceList" class="space-y-3"></div>
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="surface rounded-2xl p-4 text-center">
+                        <h3 class="text-sm font-black text-emerald-300">⚡ سباق النقاط اليومي</h3>
+                        <p class="text-[11px] text-emerald-100/60 mb-3">ليوم <span id="dailyRaceDateLabel" class="font-bold text-emerald-100"></span></p>
+                        <div id="dailyRaceList" class="space-y-2"></div>
                     </div>
 
-                    <div class="glass rounded-3xl p-5 md:p-6 border border-amber-500/30 bg-gradient-to-br from-amber-950/50 to-slate-900/80">
-                        <div class="flex items-center justify-between mb-4">
-                            <div>
-                                <h3 class="text-lg font-black text-amber-400 flex items-center gap-2">🌙 سباق الشهر الهجري</h3>
-                                <p class="text-xs text-slate-400">شهر <span id="hijriMonthLabel" class="font-bold text-amber-200"></span></p>
-                            </div>
-                            <span class="text-2xl">🏆</span>
-                        </div>
-                        <div id="monthlyRaceList" class="space-y-3"></div>
+                    <div class="surface rounded-2xl p-4 text-center">
+                        <h3 class="text-sm font-black text-amber-200">🌙 سباق الشهر الهجري</h3>
+                        <p class="text-[11px] text-emerald-100/60 mb-3">شهر <span id="hijriMonthLabel" class="font-bold text-amber-100"></span></p>
+                        <div id="monthlyRaceList" class="space-y-2"></div>
                     </div>
                 </section>
             </div>
@@ -198,69 +191,64 @@
             <!-- ========================================== -->
             <!-- Tab 2: سجل صلواتك -->
             <!-- ========================================== -->
-            <div id="tab-log" class="hidden space-y-5">
-                <section class="glass rounded-3xl p-5 md:p-6">
-                    <div class="flex items-center justify-between mb-5 flex-wrap gap-3">
-                        <div>
-                            <h3 class="text-xl font-black flex items-center gap-2">📝 سجل صلواتك ليوم <span id="selectedDateLabel" class="text-emerald-400"></span></h3>
-                            <p id="selectedDayArabicName" class="text-xs text-slate-400 mt-0.5"></p>
-                        </div>
-                        <div class="flex items-center flex-wrap gap-2">
-                            <span id="unselectedAlert" class="text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/30">
-                                ⏳ باقي 5 صلوات لم تُحدّد اليوم
-                            </span>
-                            <button onclick="markAllOnTime()" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-black transition">
-                                ✨ الكل في ميعادها
-                            </button>
-                            <span id="lastSyncTime" class="text-[11px] text-slate-400 hidden"></span>
-                            <span id="saveStatus" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-400">حفظ تلقائي مفعّل</span>
-                        </div>
+            <div id="tab-log" class="hidden space-y-4">
+                <section class="surface rounded-2xl p-4 md:p-5 text-center">
+                    <h3 class="text-base md:text-lg font-black text-emerald-200">📝 سجل صلواتك ليوم <span id="selectedDateLabel" class="text-amber-200"></span></h3>
+                    <p id="selectedDayArabicName" class="text-xs text-emerald-100/60 mt-0.5 mb-3"></p>
+
+                    <div class="flex items-center justify-center flex-wrap gap-2 mb-4">
+                        <span id="unselectedAlert" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/25">
+                            ⏳ باقي 5 صلوات لم تُحدّد
+                        </span>
+                        <button onclick="markAllOnTime()" class="px-2.5 py-1 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-300/25 text-[11px] font-bold transition">
+                            ✨ الكل في ميعادها
+                        </button>
+                        <span id="saveStatus" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#061c15]/80 text-emerald-100/70">حفظ تلقائي</span>
+                        <span id="lastSyncTime" class="text-[10px] text-emerald-100/50 hidden"></span>
                     </div>
                     
-                    <div id="prayersContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+                    <div id="prayersContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
                 </section>
             </div>
 
             <!-- ========================================== -->
-            <!-- Tab 3: تحليلات البيانات (للمستخدم الحالي فقط) -->
+            <!-- Tab 3: تحليلات البيانات -->
             <!-- ========================================== -->
-            <div id="tab-analytics" class="hidden space-y-5">
-                <!-- بطاقات KPI شخصية -->
-                <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <div class="glass rounded-2xl p-4 border border-emerald-500/25">
-                        <div class="text-xs text-slate-400 font-bold mb-1">نسبة الالتزام بالوقت</div>
-                        <div id="kpiOnTimePct" class="text-2xl font-black text-emerald-400">0%</div>
-                        <div id="kpiStreak" class="text-[11px] text-slate-400 mt-1">أطول سلسلة: 0 يوم</div>
+            <div id="tab-analytics" class="hidden space-y-4">
+                <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-center">
+                    <div class="surface rounded-xl p-3">
+                        <div class="text-[11px] text-emerald-100/65 font-bold">الالتزام بالوقت</div>
+                        <div id="kpiOnTimePct" class="text-xl font-black text-emerald-300 mt-0.5">0%</div>
+                        <div id="kpiStreak" class="text-[10px] text-emerald-100/55 mt-0.5">أطول سلسلة: 0 يوم</div>
                     </div>
-                    <div class="glass rounded-2xl p-4 border border-rose-500/25">
-                        <div class="text-xs text-slate-400 font-bold mb-1">أكثر صلاة بتفقدها</div>
-                        <div id="kpiMostMissed" class="text-xl font-black text-rose-400">—</div>
-                        <div id="kpiMostMissedSub" class="text-[11px] text-slate-400 mt-1">لا توجد بيانات</div>
+                    <div class="surface rounded-xl p-3">
+                        <div class="text-[11px] text-emerald-100/65 font-bold">أكثر صلاة مفقودة</div>
+                        <div id="kpiMostMissed" class="text-base font-black text-rose-300 mt-0.5">—</div>
+                        <div id="kpiMostMissedSub" class="text-[10px] text-emerald-100/55 mt-0.5">لا توجد بيانات</div>
                     </div>
-                    <div class="glass rounded-2xl p-4 border border-amber-500/25">
-                        <div class="text-xs text-slate-400 font-bold mb-1">أكثر صلاة بتأخرها</div>
-                        <div id="kpiMostLate" class="text-xl font-black text-amber-400">—</div>
-                        <div id="kpiMostLateSub" class="text-[11px] text-slate-400 mt-1">لا توجد بيانات</div>
+                    <div class="surface rounded-xl p-3">
+                        <div class="text-[11px] text-emerald-100/65 font-bold">أكثر صلاة متأخرة</div>
+                        <div id="kpiMostLate" class="text-base font-black text-amber-200 mt-0.5">—</div>
+                        <div id="kpiMostLateSub" class="text-[10px] text-emerald-100/55 mt-0.5">لا توجد بيانات</div>
                     </div>
-                    <div class="glass rounded-2xl p-4 border border-sky-500/25">
-                        <div class="text-xs text-slate-400 font-bold mb-1">أيام الأسبوع</div>
-                        <div id="kpiBestDay" class="text-base font-black text-sky-300">الأفضل: —</div>
-                        <div id="kpiWorstDay" class="text-xs font-bold text-slate-400 mt-1">الأضعف: —</div>
+                    <div class="surface rounded-xl p-3">
+                        <div class="text-[11px] text-emerald-100/65 font-bold">أيام الأسبوع</div>
+                        <div id="kpiBestDay" class="text-xs font-black text-sky-200 mt-1">الأفضل: —</div>
+                        <div id="kpiWorstDay" class="text-[11px] font-bold text-emerald-100/60 mt-0.5">الأضعف: —</div>
                     </div>
                 </section>
 
-                <!-- الرسوم البيانية الشخصية -->
-                <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="glass rounded-3xl p-5 md:p-6">
-                        <h3 class="text-lg font-black mb-1">🎯 تحليل كل صلاة على حدة</h3>
-                        <p class="text-xs text-slate-400 mb-4">مقارنة حالاتك (في ميعادها / متأخرة / مصلاهاش)</p>
-                        <div class="h-72 relative"><canvas id="personalPrayerChart"></canvas></div>
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="surface rounded-2xl p-4 text-center">
+                        <h3 class="text-sm font-black text-emerald-200">🎯 تحليل كل صلاة</h3>
+                        <p class="text-[11px] text-emerald-100/60 mb-3">في ميعادها / متأخرة / مصلاهاش</p>
+                        <div class="h-64 relative"><canvas id="personalPrayerChart"></canvas></div>
                     </div>
 
-                    <div class="glass rounded-3xl p-5 md:p-6">
-                        <h3 class="text-lg font-black mb-1">📅 التزامك حسب أيام الأسبوع</h3>
-                        <p class="text-xs text-slate-400 mb-4">متوسط نقاط الالتزام في كل يوم من أيام الأسبوع</p>
-                        <div class="h-72 relative"><canvas id="personalWeekdayChart"></canvas></div>
+                    <div class="surface rounded-2xl p-4 text-center">
+                        <h3 class="text-sm font-black text-emerald-200">📅 الالتزام حسب الأيام</h3>
+                        <p class="text-[11px] text-emerald-100/60 mb-3">متوسط النقاط اليومية (من 50)</p>
+                        <div class="h-64 relative"><canvas id="personalWeekdayChart"></canvas></div>
                     </div>
                 </section>
             </div>
@@ -268,20 +256,16 @@
         </div>
     </div>
 
-    <!-- شريط التنقل السفلي للموبايل (3 Tabs) -->
-    <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-white/10 px-2 py-2 grid grid-cols-3 gap-1.5 hidden">
-        <button id="nav-race-mobile" onclick="switchTab('race')" class="py-2 px-1 rounded-xl font-black text-[11px] flex flex-col items-center gap-0.5 tab-active">
-            <span class="text-base">🏆</span>
-            <span>سباق الأبطال</span>
+    <!-- شريط التنقل السفلي للموبايل (أفتح قليلاً من الإطار) -->
+    <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 mobile-nav-bar px-2 py-1.5 grid grid-cols-3 gap-1.5 hidden">
+        <button id="nav-race-mobile" onclick="switchTab('race')" class="py-1.5 px-1 rounded-lg font-bold text-[11px] flex flex-col items-center justify-center tab-active">
+            <span>🏆 سباق الأبطال</span>
         </button>
-        <button id="nav-log-mobile" onclick="switchTab('log')" class="py-2 px-1 rounded-xl font-black text-[11px] flex flex-col items-center gap-0.5 text-slate-300 relative">
-            <span class="text-base">📝</span>
-            <span>سجل صلواتك</span>
-            <span id="logBadgeMobile" class="text-[10px] font-black px-1.5 rounded-full bg-amber-500/20 text-amber-300">5</span>
+        <button id="nav-log-mobile" onclick="switchTab('log')" class="py-1.5 px-1 rounded-lg font-bold text-[11px] flex flex-col items-center justify-center text-emerald-100/80">
+            <span>📝 سجل صلواتك <span id="logBadgeMobile" class="text-[10px] px-1 rounded-full bg-amber-400/20 text-amber-200">5</span></span>
         </button>
-        <button id="nav-analytics-mobile" onclick="switchTab('analytics')" class="py-2 px-1 rounded-xl font-black text-[11px] flex flex-col items-center gap-0.5 text-slate-300">
-            <span class="text-base">📊</span>
-            <span>تحليلات البيانات</span>
+        <button id="nav-analytics-mobile" onclick="switchTab('analytics')" class="py-1.5 px-1 rounded-lg font-bold text-[11px] flex flex-col items-center justify-center text-emerald-100/80">
+            <span>📊 التحليلات</span>
         </button>
     </nav>
 
@@ -289,23 +273,23 @@
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2NSnQpQzQckX_rfXYXP8wM9rHX7TE-6PTSEjeXz9RHfHtIo0nvCwOo8wGQGYgP9RyZg/exec"; 
 
         const USERS = {
-            "Zain":  { name: "زين",  pass: "111", avatar: "🦁", color: "#10b981" },
-            "Salma": { name: "سلمى", pass: "222", avatar: "🦅", color: "#3b82f6" },
-            "Layla": { name: "ليلى", pass: "333", avatar: "🚀", color: "#f59e0b" },
+            "Zain":  { name: "زين",  pass: "111", avatar: "🦁", color: "#34d399" },
+            "Salma": { name: "سلمى", pass: "222", avatar: "🦅", color: "#60a5fa" },
+            "Layla": { name: "ليلى", pass: "333", avatar: "🚀", color: "#fbbf24" },
         };
 
         const PRAYERS = [
-            { key: "Fajr",    label: "الفجر",   icon: "🌅" },
-            { key: "Dhuhr",   label: "الظهر",   icon: "☀️" },
-            { key: "Asr",     label: "العصر",   icon: "🌤️" },
-            { key: "Maghrib", label: "المغرب",  icon: "🌇" },
-            { key: "Isha",    label: "العشاء",  icon: "🌙" }
+            { key: "Fajr",    label: "الفجر",   icon: "🌅", cardClass: "prayer-fajr" },
+            { key: "Dhuhr",   label: "الظهر",   icon: "☀️", cardClass: "prayer-dhuhr" },
+            { key: "Asr",     label: "العصر",   icon: "🌤️", cardClass: "prayer-asr" },
+            { key: "Maghrib", label: "المغرب",  icon: "🌇", cardClass: "prayer-maghrib" },
+            { key: "Isha",    label: "العشاء",  icon: "🌙", cardClass: "prayer-isha" }
         ];
 
         const STATUSES = [
-            { key: "ontime", label: "في ميعادها", points: 10, activeClass: "bg-emerald-500 text-slate-950 ring-2 ring-emerald-300" },
-            { key: "late",   label: "متأخرة",     points: 5,  activeClass: "bg-amber-400 text-slate-950 ring-2 ring-amber-200" },
-            { key: "missed", label: "مصلاهاش",    points: 0,  activeClass: "bg-rose-500 text-white ring-2 ring-rose-300" }
+            { key: "ontime", label: "في ميعادها", points: 10, activeClass: "bg-emerald-400 text-emerald-950 font-black" },
+            { key: "late",   label: "متأخرة",     points: 5,  activeClass: "bg-amber-300 text-emerald-950 font-black" },
+            { key: "missed", label: "مصلاهاش",    points: 0,  activeClass: "bg-rose-400 text-slate-950 font-black" }
         ];
 
         const WEEKDAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
@@ -427,7 +411,6 @@
                 prevDateMs = curDateMs;
             });
 
-            // السلسلة الحالية تنتهي عند آخر يوم متتالي مكتمل (حتى اليوم أو أمس)
             const lastLog = userLogs[userLogs.length - 1];
             let currentStreak = 0;
             if (lastLog && calcScoreForRecord(lastLog) === 50) {
@@ -451,10 +434,7 @@
             if (!currentUser) return;
             const { currentStreak } = computeUserStreaks(currentUser);
             const badge = document.getElementById('headerStreakBadge');
-            badge.textContent = currentStreak > 0 ? `🔥 سلسلة: ${currentStreak} يوم` : `🔥 سلسلة: 0 يوم`;
-            badge.className = currentStreak > 0
-                ? "text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40"
-                : "text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700";
+            badge.textContent = `🔥 ${currentStreak} يوم`;
         }
 
         function updateUnselectedIndicators() {
@@ -464,20 +444,16 @@
             const mBadge = document.getElementById('logBadgeMobile');
 
             if (remaining === 0) {
-                alertEl.textContent = "✅ تم تحديد كل الصلوات";
-                alertEl.className = "text-xs font-black px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-400/30";
+                alertEl.textContent = "✅ مكتملة";
+                alertEl.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/25";
                 dBadge.textContent = "✓";
-                dBadge.className = "text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300";
                 mBadge.textContent = "✓";
-                mBadge.className = "text-[10px] font-black px-1.5 rounded-full bg-emerald-500/25 text-emerald-300";
             } else {
                 const word = remaining === 1 ? "صلاة واحدة" : remaining === 2 ? "صلاتان" : `${remaining} صلوات`;
-                alertEl.textContent = `⏳ باقي ${word} لم تُحدّد اليوم`;
-                alertEl.className = "text-xs font-black px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-400/30";
+                alertEl.textContent = `⏳ باقي ${word}`;
+                alertEl.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/25";
                 dBadge.textContent = String(remaining);
-                dBadge.className = "text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
                 mBadge.textContent = String(remaining);
-                mBadge.className = "text-[10px] font-black px-1.5 rounded-full bg-amber-500/20 text-amber-300";
             }
         }
 
@@ -489,13 +465,13 @@
                 const mBtn = document.getElementById(`nav-${t}-mobile`);
                 if (dBtn) {
                     dBtn.className = t === tabName
-                        ? "py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition tab-active"
-                        : "py-3 px-4 rounded-xl font-black text-sm flex items-center justify-center gap-2 text-slate-300 hover:bg-slate-800/70 transition";
+                        ? "py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition tab-active"
+                        : "py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 text-emerald-100/75 hover:bg-emerald-950/60 transition";
                 }
                 if (mBtn) {
                     mBtn.className = t === tabName
-                        ? "py-2 px-1 rounded-xl font-black text-[11px] flex flex-col items-center gap-0.5 tab-active"
-                        : "py-2 px-1 rounded-xl font-black text-[11px] flex flex-col items-center gap-0.5 text-slate-300";
+                        ? "py-1.5 px-1 rounded-lg font-bold text-[11px] flex flex-col items-center justify-center tab-active"
+                        : "py-1.5 px-1 rounded-lg font-bold text-[11px] flex flex-col items-center justify-center text-emerald-100/80";
                 }
             });
             if (tabName === 'analytics') renderPersonalAnalytics();
@@ -554,11 +530,11 @@
 
         async function fetchDataFromSheet({ silent = false } = {}) {
             const statusEl = document.getElementById('saveStatus');
-            if (!silent) statusEl.textContent = "جاري المزامنة...";
+            if (!silent) statusEl.textContent = "مزامنة...";
 
             if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") {
                 allLogs = deduplicateLogs(JSON.parse(localStorage.getItem('prayerLogs_demo') || '[]'));
-                statusEl.textContent = "وضع تجريبي (محلي)";
+                statusEl.textContent = "محلي";
                 refreshAllViews();
                 return;
             }
@@ -589,13 +565,11 @@
                     });
 
                     allLogs = Array.from(mergedMap.values());
-                    statusEl.textContent = "متزامن مع الشيت ✅";
-                    statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300";
+                    statusEl.textContent = "متزامن ✅";
                     updateLastSyncBadge();
                 }
             } catch (err) {
-                statusEl.textContent = "تعذر الاتصال بالشيت";
-                statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300";
+                statusEl.textContent = "تعذر الاتصال";
                 console.error(err);
             }
             refreshAllViews();
@@ -640,8 +614,7 @@
             pendingSaveMap.set(key, payload);
 
             const statusEl = document.getElementById('saveStatus');
-            statusEl.textContent = `سيتم الحفظ خلال ${Math.round(BATCH_DEBOUNCE_MS / 1000)} ثوانٍ...`;
-            statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300";
+            statusEl.textContent = `حفظ خلال ${Math.round(BATCH_DEBOUNCE_MS / 1000)}ث`;
 
             clearTimeout(autoSaveTimer);
             autoSaveTimer = setTimeout(() => {
@@ -657,7 +630,7 @@
             if (GOOGLE_SCRIPT_URL === "YOUR_GOOGLE_SCRIPT_URL_HERE") {
                 localStorage.setItem('prayerLogs_demo', JSON.stringify(allLogs));
                 pendingSaveMap.clear();
-                statusEl.textContent = "محفوظ محلياً ✅";
+                statusEl.textContent = "محفوظ ✅";
                 isFlushingQueue = false;
                 return;
             }
@@ -669,7 +642,7 @@
 
                 const items = batchEntries.map(([, v]) => v);
                 try {
-                    statusEl.textContent = "جاري حفظ التعديلات...";
+                    statusEl.textContent = "جاري الحفظ...";
                     await fetch(GOOGLE_SCRIPT_URL, {
                         method: 'POST',
                         mode: 'no-cors',
@@ -678,16 +651,14 @@
                         body: JSON.stringify({ items })
                     });
                     batchEntries.forEach(([k]) => inflightSaveMap.delete(k));
-                    statusEl.textContent = "تم التحديث في الشيت ✅";
-                    statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300";
+                    statusEl.textContent = "تم الحفظ ✅";
                     updateLastSyncBadge();
                 } catch (err) {
                     batchEntries.forEach(([k, v]) => {
                         inflightSaveMap.delete(k);
                         if (!pendingSaveMap.has(k)) pendingSaveMap.set(k, v);
                     });
-                    statusEl.textContent = "إعادة محاولة الحفظ...";
-                    statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300";
+                    statusEl.textContent = "إعادة محاولة";
                     break;
                 }
             }
@@ -737,11 +708,9 @@
             container.innerHTML = months.map(m => {
                 if (m.isCurrent) {
                     return `
-                        <div class="min-w-[210px] shrink-0 bg-gradient-to-br from-amber-500/20 via-emerald-950/70 to-slate-900 border border-amber-400/50 rounded-2xl p-3.5 flex flex-col justify-between">
-                            <div class="text-[11px] font-bold text-amber-300 mb-1">${m.label} • الشهر الحالي</div>
-                            <div class="quran-verse-ornate text-sm font-bold leading-relaxed text-center py-1">
-                                ﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ الْمُتَنَافِسُونَ ﴾
-                            </div>
+                        <div class="min-w-[190px] shrink-0 rounded-xl px-3 py-2 bg-amber-400/10 border border-amber-300/25 text-center">
+                            <div class="text-[10px] text-amber-200/80">${m.label} • الحالي</div>
+                            <div class="quran-verse-ornate text-xs font-bold mt-0.5">﴿ وَفِي ذَٰلِكَ فَلْيَتَنَافَسِ ﴾</div>
                         </div>
                     `;
                 }
@@ -754,22 +723,19 @@
 
                 if (!monthScores || !top || top.score === 0) {
                     return `
-                        <div class="min-w-[165px] shrink-0 bg-slate-900/75 border border-slate-700/70 rounded-2xl p-3.5 flex flex-col justify-between">
-                            <div class="text-[11px] font-bold text-indigo-300 mb-1">${m.label}</div>
-                            <div class="text-sm font-bold text-slate-400">مافيش</div>
+                        <div class="min-w-[140px] shrink-0 rounded-xl px-3 py-2 bg-[#061c15]/65 border border-emerald-300/10 text-center">
+                            <div class="text-[10px] text-emerald-100/60">${m.label}</div>
+                            <div class="text-xs text-emerald-100/45 mt-0.5">مافيش</div>
                         </div>
                     `;
                 }
 
                 const isTie = entries.length > 1 && entries[1].score === top.score;
                 return `
-                    <div class="min-w-[175px] shrink-0 bg-slate-900/80 border border-slate-700/80 rounded-2xl p-3.5 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-[11px] font-bold text-indigo-300 mb-0.5">${m.label}</div>
-                            <div class="text-sm font-black text-white">${isTie ? '🤝 تعادل' : `${top.user.avatar} ${top.user.name}`}</div>
-                            <div class="text-[11px] font-bold" style="color: ${isTie ? '#cbd5e1' : top.user.color};">${top.score} نقطة</div>
-                        </div>
-                        <div class="text-2xl">${isTie ? '🏅' : '👑'}</div>
+                    <div class="min-w-[150px] shrink-0 rounded-xl px-3 py-2 bg-[#061c15]/70 border border-emerald-300/15 text-center">
+                        <div class="text-[10px] text-emerald-200/75">${m.label}</div>
+                        <div class="text-xs font-black text-emerald-50 mt-0.5">${isTie ? '🤝 تعادل' : `${top.user.avatar} ${top.user.name}`}</div>
+                        <div class="text-[10px] text-amber-200/85">${top.score} نقطة</div>
                     </div>
                 `;
             }).join('');
@@ -791,16 +757,13 @@
             document.getElementById('dailyRaceList').innerHTML = dailyScores.map((item, idx) => {
                 const pct = Math.min(100, Math.round((item.score / 50) * 100));
                 return `
-                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-slate-700/60">
-                        <div class="flex items-center justify-between text-sm font-bold mb-2">
-                            <span class="flex items-center gap-2">
-                                <span>${medals[idx] || "⭐"}</span>
-                                <span>${item.user.avatar} ${item.user.name}</span>
-                            </span>
-                            <span class="text-emerald-400 font-black">${item.score} / 50 نقطة</span>
+                    <div class="rounded-xl px-3 py-2 bg-[#061c15]/60 border border-emerald-300/10">
+                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span>${medals[idx] || "⭐"} ${item.user.avatar} ${item.user.name}</span>
+                            <span class="text-emerald-300">${item.score} / 50</span>
                         </div>
-                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${item.user.color};"></div>
+                        <div class="w-full h-1.5 bg-emerald-950 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${item.user.color};"></div>
                         </div>
                     </div>
                 `;
@@ -820,17 +783,13 @@
             document.getElementById('monthlyRaceList').innerHTML = monthlyScores.map((item, idx) => {
                 const pct = Math.min(100, Math.round((item.score / maxMonthly) * 100));
                 return `
-                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-slate-700/60">
-                        <div class="flex items-center justify-between text-sm font-bold mb-2">
-                            <span class="flex items-center gap-2">
-                                <span>${medals[idx] || "⭐"}</span>
-                                <span>${item.user.avatar} ${item.user.name}</span>
-                                <span class="text-[11px] text-slate-400 font-normal">(${item.days} يوم)</span>
-                            </span>
-                            <span class="text-amber-400 font-black">${item.score} نقطة</span>
+                    <div class="rounded-xl px-3 py-2 bg-[#061c15]/60 border border-emerald-300/10">
+                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                            <span>${medals[idx] || "⭐"} ${item.user.avatar} ${item.user.name} <span class="text-[10px] text-emerald-100/50 font-normal">(${item.days}ي)</span></span>
+                            <span class="text-amber-200">${item.score}</span>
                         </div>
-                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${item.user.color};"></div>
+                        <div class="w-full h-1.5 bg-emerald-950 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-300" style="width: ${pct}%; background-color: ${item.user.color};"></div>
                         </div>
                     </div>
                 `;
@@ -880,16 +839,16 @@
             container.innerHTML = PRAYERS.map(p => {
                 const isUnselected = currentDayState[p.key] === null;
                 return `
-                    <div class="bg-slate-900/75 border ${isUnselected ? 'border-amber-400/35' : 'border-slate-700/80'} rounded-2xl p-4 flex flex-col gap-3">
-                        <div class="flex items-center justify-between font-black text-lg">
-                            <span>${p.label}</span>
+                    <div class="border rounded-xl p-3 flex flex-col items-center text-center gap-2 ${p.cardClass} ${isUnselected ? 'ring-1 ring-amber-300/35' : ''}">
+                        <div class="text-sm font-black text-emerald-50 flex items-center gap-1.5">
                             <span>${p.icon}</span>
+                            <span>${p.label}</span>
                         </div>
-                        <div class="flex flex-col gap-2">
+                        <div class="w-full flex flex-col gap-1.5">
                             ${STATUSES.map(s => {
                                 const isActive = currentDayState[p.key] === s.key;
                                 return `<button onclick="setPrayerStatus('${p.key}', '${s.key}')" 
-                                    class="btn-status py-2.5 rounded-xl text-xs font-bold ${isActive ? s.activeClass : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">
+                                    class="btn-status w-full py-1.5 px-2 rounded-lg text-xs ${isActive ? s.activeClass : 'bg-[#061c15]/60 text-emerald-100/70 hover:bg-[#061c15]/90 border border-white/10'}">
                                     ${s.label}
                                 </button>`;
                             }).join('')}
@@ -931,32 +890,31 @@
             document.getElementById('kpiOnTimePct').textContent = `${ontimePct}%`;
 
             const { bestStreak } = computeUserStreaks(currentUser);
-            document.getElementById('kpiStreak').textContent = `أطول سلسلة كاملة: ${bestStreak} يوم`;
+            document.getElementById('kpiStreak').textContent = `أطول سلسلة: ${bestStreak} يوم`;
 
             const sortedMissed = [...PRAYERS].sort((a, b) => prayerStats[b.key].missed - prayerStats[a.key].missed);
             const topMissed = sortedMissed[0];
             if (prayerStats[topMissed.key].missed > 0) {
                 document.getElementById('kpiMostMissed').textContent = `${topMissed.icon} ${topMissed.label}`;
-                document.getElementById('kpiMostMissedSub').textContent = `فُقدت ${prayerStats[topMissed.key].missed} مرة`;
+                document.getElementById('kpiMostMissedSub').textContent = `${prayerStats[topMissed.key].missed} مرة`;
             } else {
-                document.getElementById('kpiMostMissed').textContent = "ممتاز 🌟";
-                document.getElementById('kpiMostMissedSub').textContent = "لم تفقد أي صلاة";
+                document.getElementById('kpiMostMissed').textContent = "ممتاز";
+                document.getElementById('kpiMostMissedSub').textContent = "لا يوجد";
             }
 
             const sortedLate = [...PRAYERS].sort((a, b) => prayerStats[b.key].late - prayerStats[a.key].late);
             const topLate = sortedLate[0];
             if (prayerStats[topLate.key].late > 0) {
                 document.getElementById('kpiMostLate').textContent = `${topLate.icon} ${topLate.label}`;
-                document.getElementById('kpiMostLateSub').textContent = `تأخرت ${prayerStats[topLate.key].late} مرة`;
+                document.getElementById('kpiMostLateSub').textContent = `${prayerStats[topLate.key].late} مرة`;
             } else {
-                document.getElementById('kpiMostLate').textContent = "ممتاز ⚡";
-                document.getElementById('kpiMostLateSub').textContent = "لا يوجد تأخير مسجل";
+                document.getElementById('kpiMostLate').textContent = "ممتاز";
+                document.getElementById('kpiMostLateSub').textContent = "لا يوجد";
             }
 
             const weekdayAvgs = WEEKDAYS_AR.map((name, idx) => ({
                 name,
-                avg: weekdayBuckets[idx].count > 0 ? +(weekdayBuckets[idx].sum / weekdayBuckets[idx].count).toFixed(1) : null,
-                count: weekdayBuckets[idx].count
+                avg: weekdayBuckets[idx].count > 0 ? +(weekdayBuckets[idx].sum / weekdayBuckets[idx].count).toFixed(1) : null
             })).filter(x => x.avg !== null);
 
             if (weekdayAvgs.length > 0) {
@@ -975,15 +933,15 @@
                 data: {
                     labels: PRAYERS.map(p => p.label),
                     datasets: [
-                        { label: 'في ميعادها', data: PRAYERS.map(p => prayerStats[p.key].ontime), backgroundColor: '#10b981', borderRadius: 6 },
-                        { label: 'متأخرة',     data: PRAYERS.map(p => prayerStats[p.key].late),   backgroundColor: '#f59e0b', borderRadius: 6 },
-                        { label: 'مصلاهاش',    data: PRAYERS.map(p => prayerStats[p.key].missed), backgroundColor: '#f43f5e', borderRadius: 6 }
+                        { label: 'في ميعادها', data: PRAYERS.map(p => prayerStats[p.key].ontime), backgroundColor: '#34d399', borderRadius: 5 },
+                        { label: 'متأخرة',     data: PRAYERS.map(p => prayerStats[p.key].late),   backgroundColor: '#fbbf24', borderRadius: 5 },
+                        { label: 'مصلاهاش',    data: PRAYERS.map(p => prayerStats[p.key].missed), backgroundColor: '#fb7185', borderRadius: 5 }
                     ]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    scales: { x: { ticks: { color: '#cbd5e1' } }, y: { beginAtZero: true, ticks: { color: '#cbd5e1', stepSize: 1 } } },
-                    plugins: { legend: { labels: { color: '#f8fafc', font: { family: 'Cairo' } } } }
+                    scales: { x: { ticks: { color: '#d1fae5' } }, y: { beginAtZero: true, ticks: { color: '#d1fae5', stepSize: 1 } } },
+                    plugins: { legend: { labels: { color: '#ecfdf5', font: { family: 'Cairo' } } } }
                 }
             });
 
@@ -993,16 +951,16 @@
                 data: {
                     labels: WEEKDAYS_AR,
                     datasets: [{
-                        label: 'متوسط النقاط اليومية (من 50)',
+                        label: 'متوسط النقاط (من 50)',
                         data: WEEKDAYS_AR.map((_, idx) => weekdayBuckets[idx].count > 0 ? +(weekdayBuckets[idx].sum / weekdayBuckets[idx].count).toFixed(1) : 0),
                         backgroundColor: USERS[currentUser].color,
-                        borderRadius: 8
+                        borderRadius: 6
                     }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    scales: { x: { ticks: { color: '#cbd5e1' } }, y: { beginAtZero: true, max: 50, ticks: { color: '#cbd5e1' } } },
-                    plugins: { legend: { labels: { color: '#f8fafc', font: { family: 'Cairo' } } } }
+                    scales: { x: { ticks: { color: '#d1fae5' } }, y: { beginAtZero: true, max: 50, ticks: { color: '#d1fae5' } } },
+                    plugins: { legend: { labels: { color: '#ecfdf5', font: { family: 'Cairo' } } } }
                 }
             });
         }
