@@ -311,8 +311,23 @@
         const todayStr = new Date().toISOString().split('T')[0];
         document.getElementById('datePicker').value = todayStr;
 
+        function normalizeDateStr(val) {
+            if (!val) return "";
+            const s = String(val).trim();
+            const match = s.match(/^(\d{4}-\d{2}-\d{2})/);
+            if (match) return match[1];
+            const d = new Date(s);
+            if (!isNaN(d.getTime())) {
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+            return s;
+        }
+
         function makeRowKey(date, user) {
-            return `${String(date || '').trim()}__${String(user || '').trim().toLowerCase()}`;
+            return `${normalizeDateStr(date)}__${String(user || '').trim().toLowerCase()}`;
         }
 
         function getHijriMonthKey(dateStr) {
@@ -374,9 +389,10 @@
             const map = new Map();
             (rows || []).forEach(r => {
                 if (!r || !r.Date || !r.User) return;
-                const key = makeRowKey(r.Date, r.User);
+                const d = normalizeDateStr(r.Date);
+                const key = makeRowKey(d, r.User);
                 map.set(key, {
-                    Date: String(r.Date).trim().slice(0, 10),
+                    Date: d,
                     User: String(r.User).trim(),
                     Fajr: normalizePrayerValue(r.Fajr),
                     Dhuhr: normalizePrayerValue(r.Dhuhr),
@@ -490,6 +506,13 @@
                 document.getElementById('welcomeName').textContent = USERS[matchedKey].name;
                 document.getElementById('userAvatar').textContent = USERS[matchedKey].avatar;
                 document.getElementById('loginError').classList.add('hidden');
+                try {
+                    const cached = JSON.parse(localStorage.getItem('prayerLogs_cache') || '[]');
+                    if (Array.isArray(cached) && cached.length > 0) {
+                        allLogs = deduplicateLogs(cached);
+                        refreshAllViews();
+                    }
+                } catch (e) {}
                 switchTab('race');
                 fetchDataFromSheet({ silent: false });
             } else {
@@ -564,7 +587,8 @@
                         });
                     });
 
-                    allLogs = Array.from(mergedMap.values());
+                    allLogs = deduplicateLogs(Array.from(mergedMap.values()));
+                    try { localStorage.setItem('prayerLogs_cache', JSON.stringify(allLogs)); } catch (e) {}
                     statusEl.textContent = "متزامن ✅";
                     updateLastSyncBadge();
                 }
@@ -605,6 +629,7 @@
             const idx = allLogs.findIndex(r => makeRowKey(r.Date, r.User) === key);
             if (idx > -1) allLogs[idx] = localObj; else allLogs.push(localObj);
             allLogs = deduplicateLogs(allLogs);
+            try { localStorage.setItem('prayerLogs_cache', JSON.stringify(allLogs)); } catch (e) {}
 
             updateHeaderStreak();
             renderMonthlyChampionsStrip();
