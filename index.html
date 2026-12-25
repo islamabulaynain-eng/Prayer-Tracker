@@ -63,7 +63,6 @@
             backdrop-filter: blur(12px);
             border-top: 1px solid rgba(167, 243, 208, 0.22);
         }
-        /* ألوان هادئة داخل إطار كل صلاة حسب وقتها */
         .prayer-fajr {
             background: linear-gradient(180deg, rgba(56, 78, 122, 0.32) 0%, rgba(12, 34, 38, 0.75) 100%);
             border-color: rgba(147, 197, 253, 0.22);
@@ -88,7 +87,6 @@
 </head>
 <body class="p-3 sm:p-4 md:p-7 pb-24 md:pb-8">
 
-    <!-- خلفية خفيفة من التراث الإسلامي -->
     <div class="bg-quotes-layer" aria-hidden="true">
         <div class="bg-quote text-2xl md:text-3xl font-bold" style="top: 6%; right: 4%; transform: rotate(-4deg);">
             ﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾
@@ -103,13 +101,12 @@
 
     <div class="content-layer">
 
-        <!-- شاشة تسجيل الدخول -->
         <div id="loginScreen" class="max-w-sm mx-auto mt-14 md:mt-20 surface rounded-2xl p-6 text-center">
             <div class="w-14 h-14 mx-auto bg-emerald-900/60 text-emerald-300 rounded-xl flex items-center justify-center text-2xl mb-3 border border-emerald-400/20">🕌</div>
             <h1 class="text-2xl font-black text-emerald-200">تحدي الأبطال للصلاة</h1>
             <p class="font-quran text-amber-200/80 text-base mt-1 mb-1">﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾</p>
             <p class="text-emerald-100/60 text-xs mb-6">سجّل دخولك لمتابعة صلاتك وترتيبك</p>
-            
+
             <div class="space-y-3 text-center">
                 <input id="usernameInput" type="text" placeholder="اسم البطل (Zain / Salma / Layla)" onkeydown="if(event.key==='Enter') login()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#061c15]/80 border border-emerald-400/20 text-white text-sm text-center focus:outline-none focus:border-emerald-400">
                 <input id="passwordInput" type="password" placeholder="كلمة السر" onkeydown="if(event.key==='Enter') login()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#061c15]/80 border border-emerald-400/20 text-white text-sm text-center focus:outline-none focus:border-emerald-400">
@@ -118,10 +115,8 @@
             </div>
         </div>
 
-        <!-- الشاشة الرئيسية -->
         <div id="appScreen" class="max-w-5xl mx-auto hidden space-y-4">
-            
-            <!-- الهيدر -->
+
             <header class="surface rounded-2xl px-4 py-3.5 flex flex-col items-center text-center gap-2.5 md:flex-row md:justify-between md:text-right">
                 <div class="flex flex-col items-center md:flex-row md:items-center gap-2.5">
                     <div id="userAvatar" class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-300/25 flex items-center justify-center text-xl">🌟</div>
@@ -132,11 +127,9 @@
                                 🔥 0 يوم
                             </span>
                         </div>
-                        <p class="text-[11px] text-emerald-100/55">حفظ تلقائي مجمّع بدون تكرار</p>
                     </div>
                 </div>
                 <div class="flex items-center justify-center gap-1.5 flex-wrap">
-                    <input type="date" id="datePicker" onchange="onDateChange()" class="px-2.5 py-1.5 rounded-lg bg-[#061c15]/80 border border-emerald-300/20 text-emerald-50 text-xs font-bold focus:outline-none focus:border-emerald-400">
                     <button id="syncBtn" onclick="manualSyncFromSheet()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 border border-emerald-300/25 text-xs font-bold flex items-center gap-1 transition">
                         <span id="syncIcon">🔄</span>
                         <span>مزامنة</span>
@@ -145,7 +138,6 @@
                 </div>
             </header>
 
-            <!-- شريط التبويبات للديسكتوب -->
             <nav class="hidden md:grid grid-cols-3 gap-2 surface p-1.5 rounded-xl">
                 <button id="nav-race-desktop" onclick="switchTab('race')" class="py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition tab-active">
                     <span>🏆</span>
@@ -162,17 +154,12 @@
                 </button>
             </nav>
 
-            <!-- ========================================== -->
-            <!-- Tab 1: سباق الأبطال -->
-            <!-- ========================================== -->
             <div id="tab-race" class="space-y-4">
-                <!-- أبطال الأشهر الهجرية الستة -->
                 <section class="surface rounded-2xl p-4 text-center">
                     <h3 class="text-sm font-black text-amber-200/90 mb-2.5">👑 أبطال الأشهر الهجرية (آخر 6 شهور)</h3>
                     <div id="monthlyChampionsStrip" class="flex flex-nowrap gap-2.5 overflow-x-auto pb-1 justify-start md:justify-center"></div>
                 </section>
 
-                <!-- السباق اليومي والشهري -->
                 <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="surface rounded-2xl p-4 text-center">
                         <h3 class="text-sm font-black text-emerald-300">⚡ سباق النقاط اليومي</h3>
@@ -188,15 +175,13 @@
                 </section>
             </div>
 
-            <!-- ========================================== -->
-            <!-- Tab 2: سجل صلواتك -->
-            <!-- ========================================== -->
             <div id="tab-log" class="hidden space-y-4">
                 <section class="surface rounded-2xl p-4 md:p-5 text-center">
                     <h3 class="text-base md:text-lg font-black text-emerald-200">📝 سجل صلواتك ليوم <span id="selectedDateLabel" class="text-amber-200"></span></h3>
                     <p id="selectedDayArabicName" class="text-xs text-emerald-100/60 mt-0.5 mb-3"></p>
 
                     <div class="flex items-center justify-center flex-wrap gap-2 mb-4">
+                        <input type="date" id="datePicker" onchange="onDateChange()" class="px-2.5 py-1 rounded-lg bg-[#061c15]/80 border border-emerald-300/20 text-emerald-50 text-xs font-bold focus:outline-none focus:border-emerald-400">
                         <span id="unselectedAlert" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/25">
                             ⏳ باقي 5 صلوات لم تُحدّد
                         </span>
@@ -206,14 +191,11 @@
                         <span id="saveStatus" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#061c15]/80 text-emerald-100/70">حفظ تلقائي</span>
                         <span id="lastSyncTime" class="text-[10px] text-emerald-100/50 hidden"></span>
                     </div>
-                    
+
                     <div id="prayersContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
                 </section>
             </div>
 
-            <!-- ========================================== -->
-            <!-- Tab 3: تحليلات البيانات -->
-            <!-- ========================================== -->
             <div id="tab-analytics" class="hidden space-y-4">
                 <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-center">
                     <div class="surface rounded-xl p-3">
@@ -256,7 +238,6 @@
         </div>
     </div>
 
-    <!-- شريط التنقل السفلي للموبايل (أفتح قليلاً من الإطار) -->
     <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 inset-x-0 z-40 mobile-nav-bar px-2 py-1.5 grid grid-cols-3 gap-1.5 hidden">
         <button id="nav-race-mobile" onclick="switchTab('race')" class="py-1.5 px-1 rounded-lg font-bold text-[11px] flex flex-col items-center justify-center tab-active">
             <span>🏆 سباق الأبطال</span>
@@ -270,7 +251,7 @@
     </nav>
 
     <script>
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2NSnQpQzQckX_rfXYXP8wM9rHX7TE-6PTSEjeXz9RHfHtIo0nvCwOo8wGQGYgP9RyZg/exec"; 
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2NSnQpQzQckX_rfXYXP8wM9rHX7TE-6PTSEjeXz9RHfHtIo0nvCwOo8wGQGYgP9RyZg/exec";
 
         const USERS = {
             "Zain":  { name: "زين",  pass: "111", avatar: "🦁", color: "#34d399" },
@@ -500,6 +481,7 @@
 
             if (matchedKey && USERS[matchedKey].pass === p) {
                 currentUser = matchedKey;
+                try { localStorage.setItem('prayerApp_currentUser', matchedKey); } catch (e) {}
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('appScreen').classList.remove('hidden');
                 document.getElementById('mobileBottomNav').classList.remove('hidden');
@@ -523,6 +505,7 @@
         function logout() {
             flushSaveQueue();
             currentUser = null;
+            try { localStorage.removeItem('prayerApp_currentUser'); } catch (e) {}
             document.getElementById('appScreen').classList.add('hidden');
             document.getElementById('mobileBottomNav').classList.add('hidden');
             document.getElementById('loginScreen').classList.remove('hidden');
@@ -530,7 +513,9 @@
         }
 
         function onDateChange() {
-            refreshAllViews();
+            if (!currentUser) return;
+            loadDayForCurrentUser();
+            updateHeaderStreak();
         }
 
         async function manualSyncFromSheet() {
@@ -717,8 +702,7 @@
 
         function renderMonthlyChampionsStrip() {
             const container = document.getElementById('monthlyChampionsStrip');
-            const selectedDate = document.getElementById('datePicker').value || todayStr;
-            const months = getLastNHijriMonths(selectedDate, 6);
+            const months = getLastNHijriMonths(todayStr, 6);
 
             const scoresByMonth = {};
             allLogs.forEach(r => {
@@ -767,15 +751,14 @@
         }
 
         function renderRaceBanners() {
-            const selectedDate = document.getElementById('datePicker').value;
-            document.getElementById('dailyRaceDateLabel').textContent = selectedDate;
-            document.getElementById('hijriMonthLabel').textContent = getHijriMonthLabel(selectedDate);
+            document.getElementById('dailyRaceDateLabel').textContent = todayStr;
+            document.getElementById('hijriMonthLabel').textContent = getHijriMonthLabel(todayStr);
 
             const userKeys = Object.keys(USERS);
             const medals = ["🥇", "🥈", "🥉"];
 
             const dailyScores = userKeys.map(k => {
-                const rec = allLogs.find(r => r.Date === selectedDate && (r.User || "").toLowerCase() === k.toLowerCase());
+                const rec = allLogs.find(r => r.Date === todayStr && (r.User || "").toLowerCase() === k.toLowerCase());
                 return { key: k, user: USERS[k], score: calcScoreForRecord(rec) };
             }).sort((a, b) => b.score - a.score);
 
@@ -794,7 +777,7 @@
                 `;
             }).join('');
 
-            const targetHijriKey = getHijriMonthKey(selectedDate);
+            const targetHijriKey = getHijriMonthKey(todayStr);
             const monthlyScores = userKeys.map(k => {
                 const userMonthLogs = allLogs.filter(r =>
                     (r.User || "").toLowerCase() === k.toLowerCase() &&
@@ -872,7 +855,7 @@
                         <div class="w-full flex flex-col gap-1.5">
                             ${STATUSES.map(s => {
                                 const isActive = currentDayState[p.key] === s.key;
-                                return `<button onclick="setPrayerStatus('${p.key}', '${s.key}')" 
+                                return `<button onclick="setPrayerStatus('${p.key}', '${s.key}')"
                                     class="btn-status w-full py-1.5 px-2 rounded-lg text-xs ${isActive ? s.activeClass : 'bg-[#061c15]/60 text-emerald-100/70 hover:bg-[#061c15]/90 border border-white/10'}">
                                     ${s.label}
                                 </button>`;
@@ -989,6 +972,27 @@
                 }
             });
         }
+
+        (function restoreSession() {
+            try {
+                const savedUser = localStorage.getItem('prayerApp_currentUser');
+                if (savedUser && USERS[savedUser]) {
+                    currentUser = savedUser;
+                    document.getElementById('loginScreen').classList.add('hidden');
+                    document.getElementById('appScreen').classList.remove('hidden');
+                    document.getElementById('mobileBottomNav').classList.remove('hidden');
+                    document.getElementById('welcomeName').textContent = USERS[savedUser].name;
+                    document.getElementById('userAvatar').textContent = USERS[savedUser].avatar;
+                    const cached = JSON.parse(localStorage.getItem('prayerLogs_cache') || '[]');
+                    if (Array.isArray(cached) && cached.length > 0) {
+                        allLogs = deduplicateLogs(cached);
+                        refreshAllViews();
+                    }
+                    switchTab('race');
+                    fetchDataFromSheet({ silent: false });
+                }
+            } catch (e) {}
+        })();
     </script>
 </body>
 </html>
