@@ -14,10 +14,11 @@ const PARENT_MSGS = {
 };
 const KID_MSGS = { "💬 ردود": ["شكراً ❤️", "ادعيلي", "صحّيني للفجر", "تعالى نصلي سوا"] };
 
-let parentPin = null;
+const PARENTS = ['بابا طه', 'ماما سمر', 'بابا إسلام', 'ماما آية'];
+let parentPin = null, parentName = null;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const who = () => parentPin ? { user: 'Parent', secret: parentPin } : { user: currentUser, secret: USERS[currentUser].pass };
-const nameOf = k => k === 'Parent' ? 'بابا وماما' : (USERS[k]?.name || k);
+const who = () => parentPin ? { user: 'Parent', secret: parentPin, parent: parentName } : { user: currentUser, secret: USERS[currentUser].pass };
+const nameOf = k => k === 'Parent' ? 'الأهل' : (USERS[k]?.name || k);
 
 async function api(action, data) {
   const res = await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -48,7 +49,7 @@ document.body.appendChild(box);
 async function openBox() {
   const city = localStorage.getItem('prayerApp_city') || 'Cairo';
   const groups = parentPin ? PARENT_MSGS : KID_MSGS;
-  box.innerHTML = `<h2>💌 الرسائل</h2>
+  box.innerHTML = `<h2>💌 الرسائل</h2>${parentPin ? `<p>أهلاً ${parentName}</p>` : ''}
     <p><select id="nCity" style="color:#000"><option value="Cairo">القاهرة</option><option value="Alexandria">الإسكندرية</option></select>
     <button class="pill" id="nOn">🔔 فعّل التنبيهات</button></p>
     ${parentPin ? `<p>ابعت لـ <select id="nTo" style="color:#000">${Object.entries(USERS).map(([k, u]) => `<option value="${k}">${u.name}</option>`).join('')}</select></p>` : ''}
@@ -84,6 +85,21 @@ mail.onclick = () => { parentPin = null; openBox(); };
 document.querySelector('.top').appendChild(mail);
 
 const parentBtn = document.createElement('button');
-parentBtn.className = 'pill'; parentBtn.textContent = '👨‍👩‍👧 دخول بابا وماما';
-parentBtn.onclick = () => { const pin = prompt('الرقم السري لولي الأمر'); if (pin) { parentPin = pin.trim(); openBox(); } };
+parentBtn.className = 'pill'; parentBtn.textContent = '👨‍👩‍👧 دخول الأهل';
+parentBtn.onclick = () => {
+  box.innerHTML = `<h2>دخول الأهل</h2>
+    <p><select id="pName" style="color:#000">${PARENTS.map(p => `<option>${p}</option>`).join('')}</select></p>
+    <input id="pPin" class="field" type="password" placeholder="الرقم السري">
+    <button class="pill" id="pGo">دخول</button> <button class="pill" id="pNo">إلغاء</button>`;
+  box.querySelector('#pName').value = localStorage.getItem('prayerApp_parent') || PARENTS[0];
+  box.querySelector('#pNo').onclick = () => box.close();
+  box.querySelector('#pGo').onclick = () => {
+    const pin = box.querySelector('#pPin').value.trim();
+    if (!pin) return;
+    parentPin = pin; parentName = box.querySelector('#pName').value;
+    localStorage.setItem('prayerApp_parent', parentName);
+    openBox();
+  };
+  box.showModal();
+};
 document.getElementById('loginScreen').appendChild(parentBtn);
