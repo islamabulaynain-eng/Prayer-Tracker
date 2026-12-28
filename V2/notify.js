@@ -103,3 +103,68 @@ parentBtn.onclick = () => {
   box.showModal();
 };
 document.getElementById('loginScreen').appendChild(parentBtn);
+
+// تثبيت التطبيق على أندرويد
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('firebase-messaging-sw.js');
+let installEvent = null;
+const installBtn = document.createElement('button');
+installBtn.className = 'big'; installBtn.textContent = '📲 ثبّت التطبيق';
+installBtn.onclick = async () => {
+  if (!installEvent) return alert('افتح الموقع في Chrome، ثم قايمة ⋮ واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"');
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+};
+if (!matchMedia('(display-mode: standalone)').matches) document.getElementById('loginScreen').appendChild(installBtn);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+window.addEventListener('appinstalled', () => installBtn.remove());
+
+// ---------- شريط رسالة الأهل ----------
+const ticker = document.createElement('div');
+ticker.className = 'card hidden';
+ticker.style.cssText = 'overflow:hidden;background:#ffe9a8;color:#3a2800;cursor:pointer';
+ticker.innerHTML = '<div dir="ltr"><div id="tickText" dir="rtl" style="font-weight:800"></div></div><div id="tickReplies" class="hidden"></div>';
+document.querySelector('#appScreen .top').after(ticker);
+const tickText = ticker.querySelector('#tickText'), tickReplies = ticker.querySelector('#tickReplies');
+let shown = '';
+
+async function updateTicker() {
+  const kid = currentUser;
+  if (!kid || parentPin || document.hidden) return;
+  try {
+    const { data } = await api('messages');
+    if (kid !== currentUser) return;
+    // الأحدث أولاً: آخر رسالة من الأهل للطفل ده خلال ٢٤ ساعة
+    const m = data.find(x => x.to === kid && Date.now() - x.time < 864e5);
+    ticker.classList.toggle('hidden', !m);
+    if (!m || shown === kid + m.time) return;
+    shown = kid + m.time;
+    tickText.textContent = `💌 ${m.from}: ${m.text}`;
+    tickReplies.classList.add('hidden');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      tickText.getAnimations().forEach(a => a.cancel());
+      tickText.animate([{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }], { duration: 7000, iterations: 2 });
+    }
+  } catch (e) { console.error(e); }
+}
+
+ticker.onclick = () => {
+  tickText.getAnimations().forEach(a => a.cancel());
+  tickReplies.innerHTML = KID_MSGS["💬 ردود"].map(t => `<button class="pill" style="color:#000;background:#fff">${t}</button>`).join(' ');
+  tickReplies.classList.remove('hidden');
+  tickReplies.querySelectorAll('button').forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    b.disabled = true;
+    try { await api('send', { to: 'Parent', text: b.textContent }); tickReplies.textContent = 'ردك وصل ✅'; }
+    catch (err) { b.disabled = false; alert('الرد ما اتبعتش، جرب تاني'); }
+  });
+};
+
+box.addEventListener('close', () => parentPin = null);
+const originalEnter = enter, originalLogout = logout;
+enter = key => { originalEnter(key); updateTicker(); };
+logout = () => { originalLogout(); shown = ''; ticker.classList.add('hidden'); };
+document.addEventListener('visibilitychange', updateTicker);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', updateTicker);
+setInterval(updateTicker, 120000);
+updateTicker();
