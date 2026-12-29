@@ -28,7 +28,28 @@ async function api(action, data) {
   return json;
 }
 
+const isApp = !!window.Capacitor?.isNativePlatform?.();
+const Push = isApp ? window.Capacitor.Plugins.PushNotifications : null;
+
+async function enableApp(city) {
+  try {
+    if ((await Push.requestPermissions()).receive !== 'granted') return alert('لازم توافق على الإشعارات');
+    await Push.removeAllListeners();
+    await Push.addListener('registration', async t => {
+      try {
+        await api('register', { token: 'native:' + t.value, city });
+        localStorage.setItem('prayerApp_city', city);
+        alert('التنبيهات اتفعلت 🔔');
+      } catch (e) { alert('حصلت مشكلة: ' + e.message); }
+    });
+    await Push.addListener('registrationError', e => alert('حصلت مشكلة: ' + e.error));
+    await Push.addListener('pushNotificationReceived', () => updateTicker());
+    await Push.register();
+  } catch (e) { alert('حصلت مشكلة: ' + e.message); }
+}
+
 async function enableNotifications(city) {
+  if (isApp) return enableApp(city);
   if (!('Notification' in window) || !('serviceWorker' in navigator))
     return alert('على الآيفون: من زرار المشاركة اختار "إضافة إلى الشاشة الرئيسية" وافتح الموقع من الأيقونة');
   if (await Notification.requestPermission() !== 'granted') return alert('لازم توافق على الإشعارات');
@@ -115,7 +136,7 @@ installBtn.onclick = async () => {
   await installEvent.userChoice;
   installEvent = null;
 };
-if (!matchMedia('(display-mode: standalone)').matches) document.getElementById('loginScreen').appendChild(installBtn);
+if (!isApp && !matchMedia('(display-mode: standalone)').matches) document.getElementById('loginScreen').appendChild(installBtn);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
 window.addEventListener('appinstalled', () => installBtn.remove());
 
