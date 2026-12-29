@@ -104,7 +104,7 @@ document.querySelector('.top').appendChild(mail);
 if (!isApp) {
   const link = document.createElement('a');
   link.className = 'big'; link.textContent = '📲 ثبّت التطبيق';
-  link.href = 'apk/salah-apk.zip'; link.setAttribute('download', 'salah-apk.zip'); link.style.textDecoration = 'none';
+  link.href = 'apk/salah.apk'; link.setAttribute('download', 'salah.apk'); link.style.textDecoration = 'none';
   document.getElementById('loginScreen').appendChild(link);
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('firebase-messaging-sw.js');
