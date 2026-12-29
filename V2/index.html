@@ -55,6 +55,7 @@ nav button.on{background:var(--main);color:var(--on)}
 .spin{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
 .heroes{flex-wrap:wrap}dialog{width:min(420px,94vw);max-height:85vh;margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:14px;text-align:center}dialog select{color:#000}.choice:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 10px}.chips .on{background:var(--main);color:var(--on)}.choiceMsg{display:block;width:100%;margin-top:6px;padding:7px 10px;border-radius:14px;border:1px solid var(--line);background:var(--nav);cursor:pointer}.choiceMsg.on{border:2px solid var(--main);font-weight:800}
 </style>
 </head>
 <body>
@@ -89,7 +90,6 @@ nav button.on{background:var(--main);color:var(--on)}
    <small id="saveStatus" aria-live="polite"></small>
   </section>
   <div id="prayers" class="wrap"></div>
-  <button class="big" onclick="markAllOnTime()">✨ الكل في ميعادها</button>
  </div>
 
  <div id="tab-race" class="wrap hidden">
@@ -459,5 +459,6 @@ if (USERS[savedUser]) enter(savedUser);
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script src="notify.js"></script>
 <script src="settings.js"></script>
+<script src="family.js"></script>
 </body>
 </html>

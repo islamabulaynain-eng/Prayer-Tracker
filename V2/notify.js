@@ -5,19 +5,19 @@ firebase.initializeApp({
 });
 const VAPID = "BPCwH7Ahd-v5nPha-oxzOEZwu1sowmccJZcSysnf5zn2oOoc3Lwz0eS4OHPCIRdcXT18WGGip6zziDZDtgKvY4o";
 const PARENT_MSGS = {
-  "🌟 تشجيع": ["أنا فخور بيك أوي", "برافو يا بطل", "ربنا يبارك فيك"],
-  "🔥 استمرار": ["يوم كامل! ما شاء الله", "إنت أحسن من الأسبوع اللي فات"],
-  "🤗 بعد يوم صعب": ["ولا يهمك، بكرة فرصة جديدة", "أنا بحبك في كل الأحوال", "تحب نصلي سوا؟"],
-  "⏰ تذكير": ["يلا نتوضى", "ننام بدري عشان الفجر؟", "تعالى إمام وأنا وراك"],
-  "🤲 دعاء": ["ربنا يجعلك من المصلين", "ربنا ينور قلبك"],
-  "🎉 مفاجأة": ["ليك حضن كبير مستنيك", "إنت اللي تختار أكلة الجمعة"]
+  "🌟 تشجيع": ["ما شاء الله، حاجة تفرّح القلب 🌟", "برافو! استمرار يرفع الراس 👏", "كل سجدة بتفرق، ربنا يتقبل 🤍", "النهارده كان يوم جميل فعلاً ✨"],
+  "🔥 استمرار": ["يوم كامل! ما شاء الله 🏆", "أيام ورا بعض، إيه الجمال ده 🔥", "خطوة كل يوم بتعمل بطل 💪", "الأسبوع ده أحسن من اللي فات 📈"],
+  "⏰ تذكير": ["يلا بينا نتوضى 💧", "الصلاة الأول وبعدين نكمل لعب ⚽", "ننام بدري عشان الفجر؟ 🌙", "مين هيصلي معايا دلوقتي؟ 🕌"],
+  "🤗 دعم": ["ولا يهمك، بكرة فرصة جديدة 🌅", "الحب ثابت في كل الأحوال ❤️", "لو فيه حاجة صعبة، نتكلم سوا 🤝", "المهم نحاول تاني، وأنا معاك 🌱"],
+  "🤲 دعاء": ["ربنا يجعلك من المصلين 🤲", "ربنا ينوّر قلبك ويحفظك ✨", "ربنا يسعدك زي ما أسعدتنا 💚"],
+  "🎁 مفاجأة": ["فيه حضن كبير مستني 🤗", "أكلة الجمعة على اختيارك 🍕", "الليلة فيه حكاية قبل النوم 📖", "فسحة قريب، والمكان على ذوقك 🎡"]
 };
 const KID_MSGS = { "💬 ردود": ["شكراً ❤️", "ادعيلي", "صحّيني للفجر", "تعالى نصلي سوا"] };
 
 const PARENTS = ['بابا طه', 'ماما سمر', 'بابا إسلام', 'ماما آية'];
 let parentPin = null, parentName = null;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const who = () => parentPin ? { user: 'Parent', secret: parentPin, parent: parentName } : { user: currentUser, secret: localStorage.getItem('prayerApp_secret') };
+const who = () => parentPin ? { user: parentName, secret: parentPin } : { user: currentUser, secret: localStorage.getItem('prayerApp_secret') };
 const nameOf = k => k === 'Parent' ? 'الأهل' : (USERS[k]?.name || k);
 
 async function api(action, data) {
@@ -105,40 +105,14 @@ mail.className = 'pill'; mail.textContent = '💌'; mail.setAttribute('aria-labe
 mail.onclick = () => { parentPin = null; openBox(); };
 document.querySelector('.top').appendChild(mail);
 
-const parentBtn = document.createElement('button');
-parentBtn.className = 'pill'; parentBtn.textContent = '👨‍👩‍👧 دخول الأهل';
-parentBtn.onclick = () => {
-  box.innerHTML = `<h2>دخول الأهل</h2>
-    <p><select id="pName" style="color:#000">${PARENTS.map(p => `<option>${p}</option>`).join('')}</select></p>
-    <input id="pPin" class="field" type="password" placeholder="الرقم السري">
-    <button class="pill" id="pGo">دخول</button> <button class="pill" id="pNo">إلغاء</button>`;
-  box.querySelector('#pName').value = localStorage.getItem('prayerApp_parent') || PARENTS[0];
-  box.querySelector('#pNo').onclick = () => box.close();
-  box.querySelector('#pGo').onclick = () => {
-    const pin = box.querySelector('#pPin').value.trim();
-    if (!pin) return;
-    parentPin = pin; parentName = box.querySelector('#pName').value;
-    localStorage.setItem('prayerApp_parent', parentName);
-    openBox();
-  };
-  box.showModal();
-};
-document.getElementById('loginScreen').appendChild(parentBtn);
-
-// تثبيت التطبيق على أندرويد
+// رابط تنزيل تطبيق الأندرويد
+if (!isApp) {
+  const link = document.createElement('a');
+  link.className = 'big'; link.textContent = '📲 ثبّت التطبيق';
+  link.href = 'salah.apk'; link.setAttribute('download', 'salah.apk'); link.style.textDecoration = 'none';
+  document.getElementById('loginScreen').appendChild(link);
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('firebase-messaging-sw.js');
-let installEvent = null;
-const installBtn = document.createElement('button');
-installBtn.className = 'big'; installBtn.textContent = '📲 ثبّت التطبيق';
-installBtn.onclick = async () => {
-  if (!installEvent) return alert('افتح الموقع في Chrome، ثم قايمة ⋮ واختار "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"');
-  installEvent.prompt();
-  await installEvent.userChoice;
-  installEvent = null;
-};
-if (!isApp && !matchMedia('(display-mode: standalone)').matches) document.getElementById('loginScreen').appendChild(installBtn);
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
-window.addEventListener('appinstalled', () => installBtn.remove());
 
 // ---------- شريط رسالة الأهل ----------
 const ticker = document.createElement('div');
