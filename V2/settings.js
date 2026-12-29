@@ -97,7 +97,9 @@ function openSettings() {
     <p>مدينتي <select id="sCity">${options([['Cairo', 'القاهرة'], ['Alexandria', 'الإسكندرية']], store.get('prayerApp_city') || 'Cairo')}</select></p>
     <input id="sPass" class="field" type="password" placeholder="كلمة سر جديدة (اختياري)">
     <button class="pill" id="sSave">حفظ</button> <button class="pill" id="sClose">قفل</button>
-    <p><small>لو غيرت المدينة دوس 🔔 تاني من 💌</small></p>`;
+    <p><button class="big" id="sBell">🔔 فعّل الإشعارات على الموبايل ده</button></p>
+    <p><small>لو غيرت المدينة فعّل الإشعارات تاني</small></p>`;
+  settings.querySelector('#sBell').onclick = () => enableNotifications(settings.querySelector('#sCity').value);
   settings.querySelector('#sClose').onclick = () => settings.close();
   settings.querySelector('#sSave').onclick = async () => {
     const v = id => settings.querySelector(id).value;

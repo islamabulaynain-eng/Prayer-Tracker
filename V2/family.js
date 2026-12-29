@@ -55,7 +55,7 @@ function openParent(user, secret) {
   const me = people.find(u => u.user === user) || { name: '', children: [], avatar: '👤' };
   showPage(true);
   page.innerHTML = `<header class="top"><span>${me.avatar}</span><span class="grow">أهلاً ${me.name}</span>
-      <button class="pill" id="pBell">🔔</button><button class="pill" id="pSet">⚙️</button><button class="pill" id="pSync">🔄</button><button class="pill" id="pOut">خروج</button></header>
+      <button class="pill" id="pSet">⚙️</button><button class="pill" id="pSync">🔄</button><button class="pill" id="pOut">خروج</button></header>
     <section class="card composer" id="pComposer"><h2>💌 ابعت رسالة</h2>
       <small>١. لمين؟</small><div class="chips" id="pTo"></div>
       <small>٢. نوعها إيه؟</small><div class="chips" id="pCats">${Object.keys(PARENT_MSGS).map(g => `<button class="pill" data-g="${g}">${g}</button>`).join('')}</div>
@@ -65,7 +65,6 @@ function openParent(user, secret) {
     <div id="pKids" class="wrap">...</div>
     <details class="card"><summary>آخر الرسائل</summary><div id="pMsgs"></div></details>`;
   const q = id => page.querySelector(id);
-  q('#pBell').onclick = () => enableNotifications(store.get('prayerApp_city') || 'Cairo');
   q('#pSet').onclick = openSettings;
   q('#pSync').onclick = () => openParent(parentName, parentPin);
   q('#pOut').onclick = () => { store.del('prayerApp_parentSession'); parentPin = parentName = null; showPage(false); };

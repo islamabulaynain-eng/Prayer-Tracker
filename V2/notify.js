@@ -68,16 +68,11 @@ box.style.cssText = 'width:min(420px,94vw);max-height:85vh;margin:auto;border:1p
 document.body.appendChild(box);
 
 async function openBox() {
-  const city = localStorage.getItem('prayerApp_city') || 'Cairo';
   const groups = parentPin ? PARENT_MSGS : KID_MSGS;
   box.innerHTML = `<h2>💌 الرسائل</h2>${parentPin ? `<p>أهلاً ${parentName}</p>` : ''}
-    <p><select id="nCity" style="color:#000"><option value="Cairo">القاهرة</option><option value="Alexandria">الإسكندرية</option></select>
-    <button class="pill" id="nOn">🔔 فعّل التنبيهات</button></p>
     ${parentPin ? `<p>ابعت لـ <select id="nTo" style="color:#000">${Object.entries(USERS).map(([k, u]) => `<option value="${k}">${u.name}</option>`).join('')}</select></p>` : ''}
     ${Object.entries(groups).map(([g, list]) => `<details><summary>${g}</summary>${list.map(m => `<button class="pill msg">${m}</button>`).join(' ')}</details>`).join('')}
     <div id="nList">...</div><button class="pill" id="nClose">قفل</button>`;
-  box.querySelector('#nCity').value = city;
-  box.querySelector('#nOn').onclick = () => enableNotifications(box.querySelector('#nCity').value);
   box.querySelector('#nClose').onclick = () => { box.close(); parentPin = null; };
   box.querySelectorAll('.msg').forEach(b => b.onclick = async () => {
     b.disabled = true;
@@ -109,7 +104,7 @@ document.querySelector('.top').appendChild(mail);
 if (!isApp) {
   const link = document.createElement('a');
   link.className = 'big'; link.textContent = '📲 ثبّت التطبيق';
-  link.href = 'salah.apk'; link.setAttribute('download', 'salah.apk'); link.style.textDecoration = 'none';
+  link.href = 'apk/salah-apk.zip'; link.setAttribute('download', 'salah-apk.zip'); link.style.textDecoration = 'none';
   document.getElementById('loginScreen').appendChild(link);
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('firebase-messaging-sw.js');
