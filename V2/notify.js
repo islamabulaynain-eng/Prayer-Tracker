@@ -17,7 +17,7 @@ const KID_MSGS = { "💬 ردود": ["شكراً ❤️", "ادعيلي", "صح�
 const PARENTS = ['بابا طه', 'ماما سمر', 'بابا إسلام', 'ماما آية'];
 let parentPin = null, parentName = null;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const who = () => parentPin ? { user: 'Parent', secret: parentPin, parent: parentName } : { user: currentUser, secret: USERS[currentUser].pass };
+const who = () => parentPin ? { user: 'Parent', secret: parentPin, parent: parentName } : { user: currentUser, secret: localStorage.getItem('prayerApp_secret') };
 const nameOf = k => k === 'Parent' ? 'الأهل' : (USERS[k]?.name || k);
 
 async function api(action, data) {

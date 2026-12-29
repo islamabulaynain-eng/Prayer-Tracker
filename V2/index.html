@@ -54,6 +54,7 @@ nav button{border:0;background:none;border-radius:99px;padding:3px 14px;font-siz
 nav button.on{background:var(--main);color:var(--on)}
 .spin{display:inline-block;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.heroes{flex-wrap:wrap}dialog{width:min(420px,94vw);max-height:85vh;margin:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:14px;text-align:center}dialog select{color:#000}.choice:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -119,10 +120,10 @@ nav button.on{background:var(--main);color:var(--on)}
 <script>
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2NSnQpQzQckX_rfXYXP8wM9rHX7TE-6PTSEjeXz9RHfHtIo0nvCwOo8wGQGYgP9RyZg/exec";
 const USERS = {
-  Zain:  { name: "زين",  pass: "111", avatar: "🦁", color: "#34d399" },
-  Salma: { name: "سلمى", pass: "222", avatar: "🦅", color: "#60a5fa" },
-  Layla: { name: "ليلى", pass: "333", avatar: "🚀", color: "#fbbf24" },
-  Hana:  { name: "هنا",  pass: "444", avatar: "🌸", color: "#f472b6" },
+  Zain:  { name: "زين",  avatar: "🦁", color: "#34d399" },
+  Salma: { name: "سلمى", avatar: "🦅", color: "#60a5fa" },
+  Layla: { name: "ليلى", avatar: "🚀", color: "#fbbf24" },
+  Hana:  { name: "هنا",  avatar: "🌸", color: "#f472b6" },
 };
 const PRAYERS = [
   { key: "Fajr", label: "الفجر", icon: "🌅", color: "linear-gradient(135deg,#2c3670,#8a5a8c,#c4707a)" },
@@ -457,5 +458,6 @@ if (USERS[savedUser]) enter(savedUser);
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script src="notify.js"></script>
+<script src="settings.js"></script>
 </body>
 </html>
